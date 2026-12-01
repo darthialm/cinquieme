@@ -158,7 +158,15 @@ body.print-doc { color: #000; }
 .lbl-lv { font-size: 7pt; }
 .lbl-hint { font-size: 6.5pt; color: #333; }
 @media screen { .lbl-page { border: 1px solid #ccc; margin: 10px auto; background: #fff; } .ctl-sheet { width: 190mm; margin: 6mm auto 16mm; outline: 1px solid #ccc; outline-offset: 5mm; } }
-.ctl-qs { column-count: 2; column-gap: 7mm; column-rule: 1px dotted #bbb; }
+.ctl-cols { display: flex; align-items: flex-start; }
+.ctl-col { flex: 1 1 0; min-width: 0; }
+.ctl-col + .ctl-col { border-left: 1px dotted #bbb; padding-left: 3.5mm; margin-left: 3.5mm; }
+.ctl-sheet .work { position: relative; height: 16mm; margin: 1mm 0 .5mm; border: 1px solid #aaa; border-radius: 3px;
+  background-image: linear-gradient(#e2e2e2 1px, transparent 1px), linear-gradient(90deg, #e2e2e2 1px, transparent 1px); background-size: 5mm 5mm;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ctl-sheet .work.tall { height: 28mm; }
+.ctl-sheet .work > span { position: absolute; top: .4mm; left: 1mm; font-size: 7pt; color: #777; background: #fff; padding: 0 .8mm; }
+.ctl-sheet .qmark { display: inline-block; min-width: 1.1em; padding: 0 .15em; border-bottom: 1.5px dotted #000; text-align: center; font-weight: 700; }
 .ctl-qs .pq { break-inside: avoid; page-break-inside: avoid; }
 .ctl-wide .pq { break-inside: avoid; page-break-inside: avoid; }
 .ctl-sheet .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(40mm, 1fr)); gap: .6mm 3mm; margin: .5mm 0; }
@@ -180,7 +188,9 @@ body.print-doc { color: #000; }
 .ctl-sheet .nl { overflow: visible; margin: .5mm 0; }
 .ctl-sheet svg.nl-svg, .ctl-sheet .nl svg { width: 100%; min-width: 0; max-width: 100%; height: auto; }
 .ctl-sheet table.ptab { margin: 1mm 0; font-size: .92em; line-height: 1.2; }
-.ctl-sheet table.ptab th, .ctl-sheet table.ptab td { padding: .6mm 1.2mm; border-width: 1px; }
+.ctl-sheet table.ptab th, .ctl-sheet table.ptab td { padding: .6mm 1.2mm; border-width: 1px; border-color: #000; color: #000; }
+.ctl-sheet table.ptab th { background: #ececec !important; }
+.ctl-sheet table.ptab { max-width: 100%; table-layout: auto; }
 .ctl-sheet table.ptab .blank { min-width: 2.6em; height: 1.45em; margin: 0; }
 .ctl-sheet.ver-a table.ptab .blank { min-width: 3em; height: 1.6em; }
 @media print { body.print-doc .no-print { display: none !important; } body.print-doc * { visibility: visible !important; } }
@@ -265,3 +275,7 @@ body.print-doc { color: #000; }
   .page.active .paper-sheet { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
   .paper-bar.no-print { display: none !important; }
 }
+/* Copies imprimées : figures toujours en noir (même si l'appareil est en mode sombre) */
+.ctl-sheet .fig5 svg text { fill: #000; }
+.ctl-sheet .fig5 svg .ln, .ctl-sheet .fig5 svg .arc { stroke: #000; }
+.ctl-sheet .fig5 .figcap { color: #444; }

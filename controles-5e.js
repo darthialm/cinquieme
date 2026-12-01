@@ -9,6 +9,8 @@
    Rien n'est stocké sur un serveur : le sujet est recréé à partir d'une « graine ».
    ========================================================= */
 const CTL_STORE = 'revisions5e-controles', CTL_AMEN = 'revisions5e-amenages', CTL_CLASSES = 'revisions5e-classes';
+/* Classes de 5e proposées d'office dans « Classe » (la première est déjà remplie) */
+const CTL_CLASSES_DEF = ['5e Judo'];
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const LEVELS = ['TB', 'MS', 'MF', 'MI'];
 const LEVEL_TXT = { TB: 'Très bonne maîtrise', MS: 'Maîtrise satisfaisante', MF: 'Maîtrise fragile', MI: 'Maîtrise insuffisante' };
@@ -25,12 +27,17 @@ function withSeed(seed, fn) { const orig = Math.random; Math.random = mulberry32
 
 /* ---------- Durée : temps estimé par question (minutes, sur papier ; à ajuster après quelques contrôles) ---------- */
 const CTL_T = {
-  'p-reconnaitre': 2.5, 'p-coef': 1.5, 'p-completer': 2.5, 'p-probleme': 3, 'p-pct-appliquer': 2, 'p-pct-calculer': 2, 'p-solde': 2, 'p-echelle-app': 2, 'p-echelle-calc': 2.5, 'p-vitesse': 3, 'p-duree': 2,
+  'p-situation': 1.5, 'p-reconnaitre': 2.5, 'p-coef': 1.5, 'p-completer': 2.5, 'p-probleme': 3, 'p-pct-appliquer': 2, 'p-pct-calculer': 2, 'p-solde': 2, 'p-echelle-app': 2, 'p-echelle-calc': 2.5, 'p-vitesse': 3, 'p-duree': 2,
   'a-180': 2, 'a-rect': 1.5, 'a-iso': 2, 'a-nature': 2, 'a-vocab': 1.5, 'a-par-calc': 2.5, 'a-prouver': 2,
   'f-meme': 1.5, 'f-couple': 2, 'f-comparer': 1.5, 'f-encadrer': 2, 'f-add-meme': 1.5, 'f-add-1': 2, 'f-add-2': 3, 'f-probleme': 3,
   'd-euclid': 3, 'd-egalite': 1.5, 'd-decimal': 2.5, 'd-vocab': 1.5, 'd-multiples': 2, 'd-diviseurs': 3, 'd-criteres': 1.5, 'd-critere-nb': 2, 'd-premier': 2,
 };
 const ctlT = (k) => GENS[k]?.t ?? CTL_T[k] ?? 2;
+/* Cadre quadrillé « calculs / justification » sous la question (tall : grand cadre, pour les problèmes).
+   Pas de cadre pour les questions de vocabulaire (QCM sans calcul). */
+const CTL_WORK_TALL = new Set(['p-probleme', 'p-vitesse', 'f-probleme', 'f-add-2', 'd-euclid', 'd-decimal', 'd-diviseurs', 'a-prouver']);
+const CTL_NO_WORK = new Set(['a-vocab', 'd-vocab', 'd-egalite']);
+const workFrame = (k) => (CTL_NO_WORK.has(k) ? '' : `<div class="work${CTL_WORK_TALL.has(k) ? ' tall' : ''}"><span>Calculs, justification :</span></div>`);
 
 /** Une question « papier » d'un type d'exercice (sans l'étiquette du type, que la feuille affiche déjà) */
 function mkQ(k) {
@@ -74,6 +81,7 @@ function levelFromBits(bits) {
 /* ---------- Mise en forme « papier » d'une question ---------- */
 function paperHTML(html) {
   const d = document.createElement('div'); d.innerHTML = html;
+  d.querySelectorAll('span.blank').forEach((b) => { if (b.textContent.trim() === '?') b.className = 'qmark'; }); // chiffre caché de l'énoncé
   d.querySelectorAll('input.ans').forEach((i) => { const sp = document.createElement('span'); sp.className = 'blank'; sp.textContent = ' '; i.replaceWith(sp); });
   d.querySelectorAll('input[type=radio], input[type=checkbox]').forEach((i) => { const sp = document.createElement('span'); sp.className = 'box'; sp.textContent = '☐'; i.replaceWith(sp); });
   d.querySelectorAll('button').forEach((b) => { const sp = document.createElement('span'); sp.className = b.className + ' as-text'; sp.textContent = b.textContent; b.replaceWith(sp); });
@@ -86,7 +94,7 @@ function paperHTML(html) {
   // une ligne qui ne contient qu'une case remonte à la fin de la consigne : gain de place
   d.querySelectorAll('p').forEach((pp) => {
     const prev = pp.previousElementSibling;
-    if (!prev || prev.tagName !== 'P' || !pp.querySelector('.blank') || pp.querySelector('svg, img, table, .frac') || pp.textContent.trim().length > 16) return;
+    if (!prev || prev.tagName !== 'P' || pp.classList.contains('nombre') || !pp.querySelector('.blank') || pp.querySelector('svg, img, table, .frac') || pp.textContent.trim().length > 16) return;
     prev.append(' ', ...pp.childNodes); pp.remove();
   });
   // sur papier, on ne « saisit » rien et on ne « clique » pas
@@ -155,7 +163,7 @@ function printWindow(title, bodyHTML, extraCSS = '', after) {
   if (!w) { alert('Ton navigateur a bloqué la fenêtre d\'impression. Autorise les fenêtres pop-up pour ce site, puis recommence.'); return null; }
   const links = [...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) => /style\.css|chapitres-5e\.css/.test(l.getAttribute('href'))).map((l) => `<link rel="stylesheet" href="${l.href}">`).join('');
   w.document.open();
-  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title>${links}<style>${extraCSS}</style>${backJS()}</head><body class="print-doc">${bodyHTML}</body></html>`);
+  w.document.write(`<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><title>${esc(title)}</title>${links}<style>${extraCSS}</style>${backJS()}</head><body class="print-doc">${bodyHTML}</body></html>`);
   w.document.close();
   return w;
 }
@@ -169,29 +177,33 @@ function sheetHTML(c, i) {
   const qs = ctlQuestions(c.id, n, ver, c.k, ctlPlan(c), ctlSalt(c, n));
   const date = new Date(c.d).toLocaleDateString('fr-FR');
   return `<div class="ctl-page"><div class="ctl-sheet${ver === 'a' ? ' ver-a' : ''}" data-code="${code}">
-    <div class="ctl-band"><span>Nom et prénom : <b>${esc(name)}</b></span><span>${[c.c, date].filter(Boolean).map(esc).join(' · ')}</span></div>
+    <div class="ctl-band"><span>Prénom : <b>${esc(name)}</b></span><span>${[c.c, date].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="ctl-head">
       <div class="ctl-code">${window.qrSVG ? qrSVG(siteURL() + '#/m/' + code, 'L') : ''}<b>${code}</b></div>
-      <div class="ctl-title"><b>${esc(c.t)}</b><br><span class="small">Écris tes réponses dans les cases.</span></div>
+      <div class="ctl-title"><b>${esc(c.t)}</b><br><span class="small">Écris tes calculs dans les cadres et tes réponses dans les cases.</span></div>
       <table class="ctl-grid"><tr><th>Compétence</th><th>TB</th><th>MS</th><th>MF</th><th>MI</th></tr>
         ${c.k.map((k, ci) => `<tr><td>C${ci + 1} · ${esc(GENS[k]?.label || k)}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
     </div>
-    <div class="ctl-qs">${qs.map((x, j) => {
+    <div class="ctl-qs ctl-cols"><div class="ctl-col">${qs.map((x, j) => {
       const first = j === 0 || qs[j - 1].ci !== x.ci;
-      return `<section class="pq ctl-q">${first ? `<h3 class="ctl-ch">C${x.ci + 1} · ${esc(GENS[x.k].label)}</h3>` : ''}<div class="ctl-qb"><span class="ctl-num"><span class="qn">${j + 1}</span></span><div class="ctl-qt">${paperHTML(x.o.q)}</div></div></section>`;
-    }).join('')}</div>
+      return `<section class="pq ctl-q">${first ? `<h3 class="ctl-ch">C${x.ci + 1} · ${esc(GENS[x.k].label)}</h3>` : ''}<div class="ctl-qb"><span class="ctl-num"><span class="qn">${j + 1}</span></span><div class="ctl-qt">${paperHTML(x.o.q)}${workFrame(x.k)}</div></div></section>`;
+    }).join('')}</div><div class="ctl-col"></div></div>
   </div></div>`;
 }
 /** Codes des copies qui dépassent une page A4 (mesure hors écran, largeur imprimable 190 mm) */
 /* Une copie = une boîte de 184 × 270 mm : elle tient dans une page A4 quel que soit le navigateur
    (même avec ses marges par défaut, jusqu'à 13 mm). Si le contenu est trop long, il est réduit pour tenir
    dans la boîte, en gardant toute la largeur ; en dessous de 90 %, la copie est signalée comme très chargée. */
+/** Deux colonnes construites à la main (les colonnes CSS coupaient la colonne de droite à l'impression) :
+    toutes les questions vont d'abord à gauche, puis on coupe la liste là où les deux colonnes sont le plus égales. */
+const BAL_JS = "function balanceSheet(sh){sh.querySelectorAll('.ctl-cols').forEach(function(cols){var cs=cols.querySelectorAll(':scope > .ctl-col'),L=cs[0],R=cs[1];if(!L||!R)return;while(R.firstChild)L.appendChild(R.firstChild);var qs=Array.prototype.slice.call(L.children),h=qs.map(function(q){return q.getBoundingClientRect().height;}),tot=h.reduce(function(a,b){return a+b;},0),best=qs.length,bm=tot,acc=0;for(var k=1;k<qs.length;k++){acc+=h[k-1];var m=Math.max(acc,tot-acc);if(m<bm-.5){bm=m;best=k;}}qs.slice(best).forEach(function(q){R.appendChild(q);});});}";
+(0, eval)(BAL_JS);
 const PAGE_W = 184, PAGE_H = 270, MIN_SCALE = 0.9, FLOOR_SCALE = 0.6;
 function ctlOverflow(c, only) {
   const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden';
   box.innerHTML = '<div style="height:100mm;width:1px"></div>'; document.body.appendChild(box);
   const mm = box.firstElementChild.getBoundingClientRect().height / 100, over = [];
-  (only || c.s.map((_, i) => i)).forEach((i) => { box.innerHTML = sheetHTML(c, i); const sh = box.querySelector('.ctl-sheet'); sh.style.cssText = `width:${PAGE_W}mm;margin:0;outline:0`; if (sh.getBoundingClientRect().height > (PAGE_H / MIN_SCALE) * mm) over.push(ctlCode(c.id, i + 1)); });
+  (only || c.s.map((_, i) => i)).forEach((i) => { box.innerHTML = sheetHTML(c, i); const sh = box.querySelector('.ctl-sheet'); sh.style.cssText = `width:${PAGE_W}mm;margin:0;outline:0`; balanceSheet(sh); if (sh.getBoundingClientRect().height > (PAGE_H / MIN_SCALE) * mm) over.push(ctlCode(c.id, i + 1)); });
   box.remove(); return over;
 }
 /** Plan automatique : on ajoute des questions (compétences les moins fournies d'abord) tant que la durée visée
@@ -252,15 +264,16 @@ html, body.print-doc { margin: 0; padding: 0; background: #fff; }
 .ctl-page { width: ${PAGE_W}mm; height: ${PAGE_H}mm; overflow: hidden; position: relative; margin: 0 auto; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
 .ctl-page:last-child { break-after: auto; page-break-after: auto; }
 .ctl-page > .ctl-sheet { width: ${PAGE_W}mm !important; margin: 0 !important; outline: 0 !important; transform-origin: 0 0; }
-@media screen { body.print-doc { background: #e9e9e9; } .ctl-page { background: #fff; margin: 6mm auto; box-shadow: 0 0 0 1px #bbb, 0 0 0 12mm #fff, 0 0 0 calc(12mm + 1px) #bbb; } .ctl-pages { padding: 14mm 0; } }
+@media screen { body.print-doc { background: #e9e9e9; } .ctl-page { background: #fff; margin: 26mm auto; box-shadow: 0 0 0 1px #bbb, 0 0 0 12mm #fff, 0 0 0 calc(12mm + 1px) #bbb; } .ctl-pages { padding: 14mm 0; } }
 @media print { .ctl-pages { padding: 0; } }`;
 /** script de la fenêtre d'impression, pour chaque copie (avant d'afficher, et juste avant d'imprimer) :
     1. un élément trop large pour sa colonne est réduit seul ; 2. si la copie est trop haute, elle est réduite
     en gardant toute la largeur de la page (on cherche la plus grande échelle qui tient). On utilise zoom et non
     transform : à l'impression, une copie qui resterait plus haute que la page perdrait des questions. */
 const FIT_JS = `<script>
+${BAL_JS}
 function fitWide(sh){sh.querySelectorAll('.ctl-qt').forEach(function(q){var R=q.getBoundingClientRect().right;Array.prototype.forEach.call(q.children,function(e){e.style.zoom='';var w=e.scrollWidth,r=e.getBoundingClientRect();var big=Math.max(r.right,r.left+w)-R;if(big>.5&&w>0)e.style.zoom=Math.max(.5,(w-big)/w);});});}
-function fitSheet(pg){var sh=pg.firstElementChild,W=pg.clientWidth,H=pg.clientHeight-2;function tall(s){sh.style.zoom=s;sh.style.setProperty('width',(W/s)+'px','important');return sh.getBoundingClientRect().height>H;}
+function fitSheet(pg){var sh=pg.firstElementChild,W=pg.clientWidth,H=pg.clientHeight-2;function tall(s){sh.style.zoom=s;sh.style.setProperty('width',(W/s)+'px','important');balanceSheet(sh);return sh.getBoundingClientRect().height>H;}
 tall(1);fitWide(sh);if(!tall(1))return 1;var lo=${FLOOR_SCALE},hi=1;
 for(var i=0;i<8;i++){var m=(lo+hi)/2;if(tall(m))hi=m;else lo=m;}tall(lo);return lo;}
 function fitAll(){var small=[],cut=[],n=0;document.querySelectorAll('.ctl-page').forEach(function(pg){var s=fitSheet(pg),sh=pg.firstElementChild;n++;if(s<${MIN_SCALE})small.push(sh.dataset.code);
@@ -498,9 +511,10 @@ function setupControles() {
   const $ = (id) => document.getElementById(id);
   $('ctl-url').textContent = siteURL();
   const sel = () => [...host.querySelectorAll('.ctl-comp:checked')].map((i) => i.value);
-  const fillClasses = () => { let cl = []; try { cl = JSON.parse(localStorage.getItem(CTL_CLASSES) || '[]'); } catch (e) { cl = []; } $('ctl-classes').innerHTML = cl.map((c) => `<option value="${esc(c)}">`).join(''); };
+  const fillClasses = () => { let cl = []; try { cl = JSON.parse(localStorage.getItem(CTL_CLASSES) || '[]'); } catch (e) { cl = []; } cl = [...new Set([...CTL_CLASSES_DEF, ...cl])]; $('ctl-classes').innerHTML = cl.map((c) => `<option value="${esc(c)}">`).join(''); };
   const rememberClass = (c) => { if (!c) return; let cl = []; try { cl = JSON.parse(localStorage.getItem(CTL_CLASSES) || '[]'); } catch (e) { cl = []; } if (!cl.includes(c)) { cl.push(c); try { localStorage.setItem(CTL_CLASSES, JSON.stringify(cl)); } catch (e) { /* rien */ } fillClasses(); } };
   fillClasses();
+  if (!$('ctl-classe').value) $('ctl-classe').value = CTL_CLASSES_DEF[0] || '';
   const loadNames = () => { let r = ''; try { r = localStorage.getItem(ROSTER_KEY($('ctl-classe').value)) || ''; } catch (e) { /* rien */ } if (r && !$('ctl-names').value.trim()) $('ctl-names').value = r; drawStudents(); };
   $('ctl-classe').addEventListener('change', () => { $('ctl-names').value = ''; loadNames(); });
   const names = () => [...new Set($('ctl-names').value.split(/\n+/).map((x) => x.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));

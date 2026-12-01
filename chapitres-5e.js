@@ -123,34 +123,50 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault(); e.stopPropagation(); calcRun(box);
 }, true);
 
+/** Situations concrètes pour les tableaux : grandeur du haut, grandeur du bas, valeurs possibles en haut, coefficients réalistes */
+const PROP_CTX = [
+  { a: 'Masse de pommes (kg)', b: 'Prix (€)', r1: [1, 2, 3, 4, 5, 6, 8, 10, 0.5, 1.5, 2.5], k: [1.5, 2, 2.5, 3, 1.2, 0.8] },
+  { a: 'Nombre de cahiers', b: 'Prix (€)', r1: [1, 2, 3, 4, 5, 6, 8, 10, 12, 15], k: [1.5, 2, 2.5, 3, 0.5, 1.2, 4] },
+  { a: 'Durée (h)', b: 'Distance (km)', r1: [0.5, 1, 1.5, 2, 3, 4, 5], k: [4, 5, 12, 15, 20, 60, 80, 90] },
+  { a: 'Nombre de personnes', b: 'Farine (g)', r1: [2, 3, 4, 5, 6, 8, 10, 12], k: [50, 60, 75, 100, 125, 150] },
+  { a: 'Essence (L)', b: 'Prix (€)', r1: [5, 10, 15, 20, 25, 30, 40, 50], k: [1.5, 1.8, 2] },
+  { a: 'Longueur de tissu (m)', b: 'Prix (€)', r1: [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8], k: [4, 5, 6, 8, 12, 15] },
+  { a: 'Nombre de tours de piste', b: 'Distance (m)', r1: [1, 2, 3, 4, 5, 6, 8, 10], k: [200, 250, 400] },
+  { a: 'Nombre de baguettes', b: 'Prix (€)', r1: [1, 2, 3, 4, 5, 6, 8, 10], k: [1.1, 1.2, 1.3] },
+  { a: 'Nombre de paquets', b: 'Nombre de biscuits', r1: [1, 2, 3, 4, 5, 6, 8, 10, 12], k: [6, 8, 12, 15, 20, 24] },
+];
+/** Une situation tirée au hasard : n valeurs distinctes en haut (rangées), coefficient k */
+function propCtx(n) {
+  const c = pick(PROP_CTX), k = pick(c.k);
+  let r1; do { r1 = Array.from({ length: n }, () => pick(c.r1)); } while (new Set(r1).size < n);
+  return { c, k, r1: r1.sort((x, y) => x - y) };
+}
+
 /* =========================================================
    CHAPITRE 4 — PROPORTIONNALITÉ
    ========================================================= */
 // 1. Reconnaître un tableau de proportionnalité
 function genReconnaitre() {
-  const k = pick([2, 3, 4, 5, 6, 7, 1.5, 2.5, 0.5, 12, 0.25, 1.2, 3.5, 0.4]);
   const n = pick([3, 4]);
-  let r1;
-  do { r1 = Array.from({ length: n }, () => pick([1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 0.5, 1.5, 2.5, 0.8, 1.2])); } while (new Set(r1).size < n);
-  r1.sort((a, b) => a - b);
+  const { c: cx, k, r1 } = propCtx(n);
   let r2 = r1.map((x) => rnd(x * k)), kind = 'prop', bad = -1;
   if (Math.random() < 0.5) {
     if (Math.random() < 0.5) {
       const j = rand(1, n - 1), old = r2[j];
-      do { r2[j] = rnd(old + pick([1, 2, -1, 0.5, -0.5, 3])); } while (r2[j] <= 0 || near(r2[j], old));
+      do { r2[j] = rnd(old + pick([1, 2, 3, -1, -2]) * (old >= 200 ? 50 : old >= 40 ? 5 : old >= 8 ? 1 : 0.5)); } while (r2[j] <= 0 || near(r2[j], old));
       kind = 'une'; bad = j;
-    } else { const c = pick([2, 3, 4, 5, 6, 10]); r2 = r1.map((x) => rnd(x + c)); kind = 'add'; r2.c = c; }
+    } else { const c = rnd(k * pick([1, 2, 3])); r2 = r1.map((x) => rnd(x * k + c)); kind = 'add'; r2.c = c; } // ex. frais fixes ajoutés au prix
   }
   const ok = kind === 'prop';
   const qs = r1.map((x, j) => quo(r2[j], x));
-  const rows = [['Ligne 1', ...r1], ['Ligne 2', ...r2]];
+  const rows = [[cx.a, ...r1], [cx.b, ...r2]];
   const lab = (q) => (q.txt.startsWith('≈') ? `≈ × ${q.txt.slice(2)}` : `× ${q.txt}`);
   const figA = tabFig({ rows, down: qs.map((q, j) => ({ col: j, t: lab(q), c: ok || (kind === 'une' && j !== bad) ? 'ok' : 'ko' })) });
   const list = qs.map((q) => q.txt).join(' ; ');
   let explain = `Dans chaque colonne, on cherche par combien on multiplie le nombre du haut pour obtenir celui du bas. On le trouve avec une division (le chemin inverse) : dans la 1<sup>re</sup> colonne, ${fmt(r1[0])} × ? = ${fmt(r2[0])}, donc ? = ${fmt(r2[0])} ÷ ${fmt(r1[0])} ${qs[0].txt.startsWith('≈') ? '' : '= '}${qs[0].txt}. Dans les colonnes, on trouve : ${list}.${figA}`;
   explain += ok ? `C'est <b>le même nombre</b> partout : c'est un tableau de proportionnalité, de coefficient ${fmt(k)}.`
-    : 'Ce n\'est <b>pas le même nombre</b> partout : ce n\'est pas un tableau de proportionnalité.' + (kind === 'add' ? ` Ici, on passe de la 1<sup>re</sup> à la 2<sup>e</sup> ligne en <b>ajoutant</b> ${r2.c} : l'addition ne donne pas de la proportionnalité.` : '');
-  const o = mcq(`<p>Ce tableau est-il un tableau de proportionnalité ?</p>${ptab([['Ligne 1', ...r1.map(fmt)], ['Ligne 2', ...r2.map(fmt)]])}`,
+    : 'Ce n\'est <b>pas le même nombre</b> partout : ce n\'est pas un tableau de proportionnalité.' + (kind === 'add' ? ` Ici, chaque nombre du bas vaut ${fmt(k)} fois celui du haut, <b>plus</b> ${fmt(r2.c)} : à cause de cet ajout, ce n'est pas de la proportionnalité.` : '');
+  const o = mcq(`<p>Ce tableau est-il un tableau de proportionnalité ?</p>${ptab([[cx.a, ...r1.map(fmt)], [cx.b, ...r2.map(fmt)]])}`,
     ['Oui, c\'est un tableau de proportionnalité', 'Non, ce n\'est pas un tableau de proportionnalité'], ok ? 0 : 1, explain, { col: true });
   o.hints = [
     `Dans chaque colonne, par quel nombre multiplie-t-on le nombre du haut pour obtenir celui du bas ? C'est un tableau de proportionnalité seulement si c'est <b>le même nombre dans toutes les colonnes</b>.${tabFig({ rows, cap: 'Ton tableau', down: r1.map((_, j) => ({ col: j, t: '× ?' })) })}`,
@@ -159,28 +175,54 @@ function genReconnaitre() {
   ];
   o.remediate = (r) => {
     const sel = r.querySelector('.rb:checked'); if (!sel) return null;
-    if (kind === 'add' && Number(sel.dataset.o) === 0) return `Regarde comment on passe de la 1<sup>re</sup> ligne à la 2<sup>e</sup> : on <b>ajoute</b> le même nombre. En proportionnalité, on doit <b>multiplier</b> par le même nombre.`;
+    if (kind === 'add' && Number(sel.dataset.o) === 0) return `Calcule les quotients colonne par colonne : ils ne sont pas tous égaux. Ici, on multiplie puis on <b>ajoute</b> toujours le même nombre : cet ajout empêche la proportionnalité.`;
     if (kind === 'une' && Number(sel.dataset.o) === 0) return 'Calcule les quotients colonne par colonne : sont-ils <b>tous</b> égaux ? Un seul quotient différent suffit pour que ce ne soit pas de la proportionnalité.';
     return null;
   };
   return solveMcq(o);
 }
 
+// 1 bis. Des grandeurs proportionnelles ? (bon sens, sans tableau)
+const PROP_SIT = [
+  [true, 'le <b>nombre de baguettes</b> achetées et le <b>prix payé</b> (toutes les baguettes ont le même prix)', 'Chaque baguette coûte le même prix : 2 fois plus de baguettes, c\'est 2 fois plus cher. Le prix payé est proportionnel au nombre de baguettes.'],
+  [true, 'la <b>masse de farine</b> et le <b>nombre de crêpes</b> (on suit toujours la même recette)', 'Pour 2 fois plus de crêpes, il faut 2 fois plus de farine : on multiplie toute la recette par le même nombre. C\'est une situation de proportionnalité.'],
+  [true, 'la <b>distance parcourue</b> par une voiture qui roule toujours à la même vitesse et la <b>durée du trajet</b>', 'À vitesse constante, en 2 fois plus de temps on parcourt 2 fois plus de distance : la distance est proportionnelle à la durée.'],
+  [true, 'le <b>périmètre d\'un carré</b> et la <b>longueur de son côté</b>', 'Le périmètre d\'un carré, c\'est 4 × côté : on multiplie toujours par 4. Le périmètre est proportionnel à la longueur du côté.'],
+  [true, 'le <b>nombre de tickets de bus</b> achetés et le <b>prix payé</b> (chaque ticket coûte 1,80 €)', 'On multiplie toujours le nombre de tickets par 1,80 : le prix payé est proportionnel au nombre de tickets.'],
+  [true, 'la <b>quantité d\'essence</b> mise dans le réservoir et le <b>prix payé</b> à la pompe', 'Le prix est toujours le même pour 1 litre : 2 fois plus de litres, c\'est 2 fois plus cher. C\'est une situation de proportionnalité.'],
+  [false, 'l\'<b>âge</b> d\'une personne et sa <b>taille</b>', 'Un enfant de 10 ans ne mesure pas 2 fois plus qu\'un enfant de 5 ans, et à 40 ans on ne mesure pas 2 fois plus qu\'à 20 ans : on arrête même de grandir. Ce n\'est pas de la proportionnalité.'],
+  [false, 'l\'<b>âge</b> d\'une personne et sa <b>masse</b>', 'À 30 ans, on ne pèse pas 3 fois plus qu\'à 10 ans. Il n\'y a pas de nombre par lequel on multiplie toujours : ce n\'est pas de la proportionnalité.'],
+  [false, 'l\'<b>âge</b> d\'un élève et sa <b>pointure</b> de chaussures', 'À 12 ans, on ne chausse pas 2 fois plus grand qu\'à 6 ans, et les pieds arrêtent de grandir. Ce n\'est pas de la proportionnalité.'],
+  [false, 'l\'<b>heure</b> de la journée et la <b>température</b> dehors', 'Il ne fait pas 2 fois plus chaud à 16 h qu\'à 8 h, et la température baisse le soir. Ce n\'est pas de la proportionnalité.'],
+  [false, 'le <b>nombre de films</b> regardés dans le mois et le <b>prix d\'un abonnement</b> illimité à 10 € par mois', 'Avec un abonnement illimité, on paie 10 € que l\'on regarde 1 film ou 20 films : le prix ne change pas. Ce n\'est pas de la proportionnalité.'],
+  [false, 'le <b>nombre de joueurs</b> sur le terrain et la <b>durée</b> d\'un match de football', 'Un match dure 90 minutes, qu\'il y ait 22 joueurs ou moins : la durée ne dépend pas du nombre de joueurs. Ce n\'est pas de la proportionnalité.'],
+];
+function genSituation() {
+  const [ok, txt, why] = pick(PROP_SIT);
+  const o = mcq(`<p>Est-ce que ${txt} sont proportionnels ?</p>`,
+    ['Oui, ils sont proportionnels', 'Non, ils ne sont pas proportionnels'], ok ? 0 : 1,
+    `${why}<br>Pour décider, on se demande : si l'une des grandeurs est multipliée par 2 (ou par 3…), l'autre est-elle <b>toujours</b> multipliée par 2 (ou par 3…) ?`, { col: true });
+  o.hints = [
+    'Imagine des exemples : si la première grandeur double, est-ce que la deuxième double <b>toujours</b> ?',
+    'Exemple : le prix de 2 kg de pommes est le double du prix de 1 kg : c\'est proportionnel. Un enfant de 10 ans ne mesure pas le double d\'un enfant de 5 ans : ce n\'est pas proportionnel.',
+    'Méthode : cherche un exemple où « 2 fois plus » ne marche pas. Si tu en trouves un, ce n\'est pas de la proportionnalité.',
+  ];
+  o.remediate = () => null;
+  return solveMcq(o);
+}
+
 // 2. Compléter un tableau de proportionnalité
 function genCompleter() {
-  const k = pick([2, 3, 4, 5, 6, 8, 10, 1.5, 2.5, 0.5, 1.2, 0.25, 3.5, 0.4]);
   const n = pick([3, 4]);
-  let r1;
-  do { r1 = Array.from({ length: n }, () => pick([1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50])); } while (new Set(r1).size < n);
-  r1.sort((a, b) => a - b);
+  const { c: cx, k, r1 } = propCtx(n);
   const r2 = r1.map((x) => rnd(x * k));
   const j = rand(1, n - 1), row = rand(0, 1);          // la colonne 0 reste complète
   const hidden = row === 0 ? r1[j] : r2[j];
   const cell = (rw, c) => (rw === row && c === j ? inp('num') : fmt(rw === 0 ? r1[c] : r2[c]));
   const given = row === 0 ? r2[j] : r1[j];
-  const rows = [['Ligne 1', ...r1.map((_, c) => cell(0, c))], ['Ligne 2', ...r2.map((_, c) => cell(1, c))]];
+  const rows = [[cx.a, ...r1.map((_, c) => cell(0, c))], [cx.b, ...r2.map((_, c) => cell(1, c))]];
   const kTxt = `${fmt(r2[0])} ÷ ${fmt(r1[0])} = ${fmt(k)}`;
-  const figRows = (v) => [['Ligne 1', ...r1.map((x, c) => (row === 0 && c === j ? v : x))], ['Ligne 2', ...r2.map((x, c) => (row === 1 && c === j ? v : x))]];
+  const figRows = (v) => [[cx.a, ...r1.map((x, c) => (row === 0 && c === j ? v : x))], [cx.b, ...r2.map((x, c) => (row === 1 && c === j ? v : x))]];
   const sideArrow = (t) => (row === 1 ? { right: `× ${t}` } : { left: `÷ ${t}` });
   return {
     hints: [
@@ -196,7 +238,7 @@ function genCompleter() {
       if (row === 0 && near(x.value, given * k)) return 'Tu as <b>multiplié</b> par le coefficient. Pour revenir de la 2<sup>e</sup> ligne vers la 1<sup>re</sup>, on <b>divise</b>.';
       return null;
     },
-    q: `<p>Complète ce tableau de proportionnalité.</p>${ptab(rows)}`,
+    q: `<p>Ce tableau est un tableau de proportionnalité. Complète-le.</p>${ptab(rows)}`,
     check(r) {
       const x = valU(r); if (!x) return null;
       const expl = `Le coefficient se calcule dans la colonne complète : ${fmt(r1[0])} × ? = ${fmt(r2[0])}, et on le retrouve avec la division (le chemin inverse) : ${kTxt}.${tabFig({ rows: figRows(hidden), hl: [[row, j]], ...sideArrow(fmt(k)) })}${row === 1 ? `Le nombre manquant est en bas : on descend en <b>multipliant</b> : ${fmt(given)} × ${fmt(k)} = <b>${fmt(hidden)}</b>.` : `Le nombre manquant est en haut : on remonte en <b>divisant</b> : ${fmt(given)} ÷ ${fmt(k)} = <b>${fmt(hidden)}</b>. Vérification : ${fmt(hidden)} × ${fmt(k)} = ${fmt(given)}.`}`;
@@ -211,13 +253,10 @@ function genCompleter() {
 
 // 3. Trouver le coefficient
 function genCoef() {
-  const k = pick([2, 3, 4, 5, 6, 7, 8, 9, 1.5, 2.5, 0.5, 12, 0.25, 1.2, 3.5, 0.4, 0.2, 15]);
   const n = 3;
-  let r1;
-  do { r1 = Array.from({ length: n }, () => pick([1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25])); } while (new Set(r1).size < n);
-  r1.sort((a, b) => a - b);
+  const { c: cx, k, r1 } = propCtx(n);
   const r2 = r1.map((x) => rnd(x * k));
-  const ctx = pick([['Quantité', 'Prix (€)'], ['Durée (min)', 'Distance (m)'], ['Nombre de pains', 'Farine (g)']]);
+  const ctx = [cx.a, cx.b];
   // la colonne la plus simple pour chercher : celle du 1, du 10, du 2… sinon la première
   const ib = Math.max(0, [1, 10, 2, 5].map((x) => r1.indexOf(x)).find((i) => i >= 0) ?? 0);
   const rows = [[ctx[0], ...r1], [ctx[1], ...r2]], a = r1[ib], b = r2[ib], other = ib === 0 ? 1 : 0;
@@ -600,6 +639,7 @@ CHAPTERS.push(
 
 Object.assign(GENS, {
   'p-reconnaitre': { ch: 'proportionnalite', f: genReconnaitre, label: 'Reconnaître un tableau de proportionnalité' },
+  'p-situation': { ch: 'proportionnalite', f: genSituation, label: 'Des grandeurs proportionnelles ?' },
   'p-coef': { ch: 'proportionnalite', f: genCoef, label: 'Coefficient de proportionnalité' },
   'p-completer': { ch: 'proportionnalite', f: genCompleter, label: 'Compléter un tableau' },
   'p-probleme': { ch: 'proportionnalite', f: genProbleme, label: 'Problème de proportionnalité' },
