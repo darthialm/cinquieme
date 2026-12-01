@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="../reglages.js"></script>
+<script>var CHAPTERS = []; /* espace-prof.js en a besoin ; MathClash n'a pas de chapitres */</script>
+<script src="../espace-prof.js?v=2026-12-01.1"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -270,7 +272,11 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
         <div style="flex:1;min-width:240px">
           <textarea id="sList" rows="8" style="width:100%;font:inherit;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.5em .7em" placeholder="Une ligne par élève, prénom puis n° de carte Plickers :&#10;Alice 3&#10;Bruno 7&#10;…"></textarea>
           <div id="sListMsg" style="color:var(--mut);font-size:.85rem"></div>
-          <div style="color:var(--mut);font-size:.8rem">Copiez la liste de la classe depuis Plickers (« Prénom numéro »). Elle reste sur cet appareil : elle n'est jamais publiée sur le site.</div>
+          <div style="margin:8px 0 4px"><button id="sImport" type="button" class="btn-go">📄 Importer des listes Plickers (PDF)</button>
+            <input type="file" id="sImportFile" accept="application/pdf,.pdf" multiple hidden></div>
+          <div id="sImportMsg" style="font-size:.85rem;min-height:1.2em"></div>
+          <div style="color:var(--mut);font-size:.8rem">Le plus simple : importez le PDF « Roster » de chaque classe téléchargé depuis Plickers (plusieurs PDF d'un coup = plusieurs classes), ou glissez-les sur cette fenêtre. On peut aussi taper « Prénom numéro », une ligne par élève.<br>Les listes ne sont jamais publiées sur le site : elles sont enregistrées, chiffrées, dans la sauvegarde en ligne de l'Espace professeur (dépôt privé), et donc retrouvées sur tous vos appareils.</div>
+          <p id="prof-sync" style="color:var(--mut);font-size:.8rem;margin:6px 0 0"></p>
         </div></div>
       <div class="row"><label>Durée d'une question</label>
         <select id="sDur"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select> s</div>
@@ -763,7 +769,87 @@ const Screen = (() => {
   let phase="ready", q=null, qid=0, answers={}, tStart=0, tEnd=0, accepting=false, lastDelta={}, timerIv=null, bonus=false, moveTimer=null;
   let peer=null, code="", conns=new Set(), askedConnect=false;
   const TOP=BELTS.length-1, MAXP=TOP*2, lvl=p=>p>>1;
-  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3}); store.set(KEY,{settings,classes,cur}); };
+  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3}); store.set(KEY,{settings,classes,cur}); syncDirty=true; };
+
+  /* ---------- Sauvegarde en ligne : le même fichier chiffré que l'Espace professeur (prof-5e.json) ---------- */
+  let syncDirty=false, syncT=null;
+  const canSync = () => typeof profSync==="function" && typeof psCfg==="function" && !!psCfg();
+  async function syncNow(){
+    if (!canSync()) return;
+    syncDirty=false;
+    let changed=false; try{ changed=await profSync(); }catch(e){}
+    if (changed) reloadFromStorage();
+  }
+  function syncSoon(){ clearTimeout(syncT); syncT=setTimeout(syncNow,3000); }
+  /** Une version plus récente est arrivée d'un autre appareil : on la recharge (hors question en cours) */
+  function reloadFromStorage(){
+    const S2=store.get(KEY,null)||{};
+    Object.assign(settings,S2.settings||{});
+    for (const k in classes) delete classes[k];
+    Object.assign(classes,S2.classes||{});
+    cur = S2.cur&&classes[S2.cur] ? S2.cur : (Object.keys(classes)[0]||"");
+    if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); }
+  }
+  function syncStart(){
+    if (!canSync()){ $("prof-sync").textContent="☁️ Sauvegarde en ligne : pas encore réglée sur cet appareil. Ouvrez l'Espace professeur avec votre code d'accès (le même que sur le site de 6e), puis revenez ici."; return; }
+    syncNow();
+    setInterval(()=>{ if (syncDirty && phase!=="question" && document.visibilityState==="visible") syncNow(); }, 60000);
+    document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="hidden" && syncDirty) syncNow(); });
+  }
+
+  /* ---------- Import des listes Plickers (PDF « Roster ») ---------- */
+  let pdfjsP=null;
+  function loadPdfJs(){
+    return pdfjsP || (pdfjsP=new Promise((ok,ko)=>{
+      const sc=document.createElement("script");
+      sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      sc.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; ok(window.pdfjsLib); };
+      sc.onerror=()=>{ pdfjsP=null; ko(new Error("lecteur de PDF indisponible (connexion internet ?)")); };
+      document.head.appendChild(sc);
+    }));
+  }
+  /** Le PDF de Plickers : le titre (plus gros texte) = la classe ; chaque ligne « Prénom  numéro » (2 colonnes) */
+  async function readPlickersRoster(buf){
+    const lib=await loadPdfJs(), pdf=await lib.getDocument({data:buf}).promise;
+    let title="", titleH=0; const rows=[];
+    for (let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent();
+      const it=tc.items.map(i=>({s:String(i.str).trim(), x:i.transform[4], y:i.transform[5], h:Math.abs(i.transform[3])||i.height||10})).filter(i=>i.s);
+      const lines=[];
+      for (const i of it.sort((a,b)=>b.y-a.y||a.x-b.x)){
+        let L=lines.find(l=>Math.abs(l.y-i.y)<Math.max(2,i.h*0.4)); if(!L) lines.push(L={y:i.y,items:[]}); L.items.push(i); }
+      for (const L of lines){
+        L.items.sort((a,b)=>a.x-b.x);
+        const hasNum=L.items.some(i=>/^\d{1,2}$/.test(i.s));
+        if (!hasNum){ const h=Math.max(...L.items.map(i=>i.h)); if (p===1 && h>titleH){ titleH=h; title=L.items.map(i=>i.s).join(" "); } continue; }
+        let words=[];
+        for (const i of L.items){
+          if (/^\d{1,2}$/.test(i.s)){ if (words.length) rows.push({name:words.join(" "), id:+i.s}); words=[]; }
+          else words.push(i.s);
+        }
+      }
+    }
+    const seen=new Set();
+    return {title, list:rows.filter(r=>r.id>=1&&r.id<=40&&!seen.has(r.id)&&seen.add(r.id))};
+  }
+  async function importPdfs(files){
+    const msg=$("sImportMsg"); if(!files.length) return;
+    msg.style.color="var(--mut)"; msg.textContent="Lecture du PDF…";
+    keepListText(); const done=[];
+    for (const f of files){
+      try{
+        const r=await readPlickersRoster(await f.arrayBuffer());
+        if (!r.list.length){ done.push(`⚠ ${f.name} : aucun élève trouvé`); continue; }
+        const name=(r.title || f.name.replace(/\s*-?\s*Roster.*$/i,"").replace(/\.pdf$/i,"")).trim() || "Ma classe";
+        if (!classes[name]) classes[name]={list:"",belts:{},qnum:1,v:3};
+        classes[name].list=r.list.map(x=>`${x.name} ${x.id}`).join("\n");
+        cur=name; done.push(`✔ ${name} : ${r.list.length} élève${r.list.length>1?"s":""}`);
+      }catch(err){ done.push(`⚠ ${f.name} : ${err.message}`); }
+    }
+    fillClassSelect(); $("sList").oninput&&$("sList").oninput();
+    msg.style.color=done.some(d=>d.startsWith("⚠"))?"var(--warn)":"var(--ok)";
+    msg.textContent=done.join(" · ")+(done.some(d=>d.startsWith("✔"))?" — cliquez sur « Enregistrer »":"");
+  }
   function loadClass(){
     const c=classes[cur]||{list:"",belts:{},qnum:1,v:3};
     if (c.v!==3 && c.belts){ // anciennes échelles : 7 ceintures (sans v), puis 5 ceintures sans barrettes (v:2)
@@ -808,6 +894,7 @@ const Screen = (() => {
     let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ fitQuestion(); fitLadder(); },120); });
     document.fonts?.ready.then(()=>{ fitQuestion(); fitLadder(); });
     startPeer();
+    syncStart();
   }
 
   /* ---------- PeerJS ---------- */
@@ -1216,6 +1303,11 @@ const Screen = (() => {
       if(!cur||!confirm(`Supprimer la classe « ${cur} » (liste et ceintures) de cet appareil ?`)) return;
       delete classes[cur]; cur=Object.keys(classes)[0]||""; fillClassSelect();
     };
+    $("sImport").onclick=()=>$("sImportFile").click();
+    $("sImportFile").onchange=e=>{ const f=[...e.target.files]; e.target.value=""; importPdfs(f); };
+    const box=$("settings");
+    box.addEventListener("dragover",e=>{ e.preventDefault(); });
+    box.addEventListener("drop",e=>{ e.preventDefault(); importPdfs([...e.dataTransfer.files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name))); });
     $("sList").oninput=()=>{ const r=parseRoster($("sList").value); $("sListMsg").textContent = `${r.list.length} élève(s) reconnu(s)` + (r.errors.length?` — ligne(s) ignorée(s) : ${r.errors.slice(0,3).join(" · ")}${r.errors.length>3?"…":""}`:""); };
   }
   function openSettings(){
@@ -1234,7 +1326,7 @@ const Screen = (() => {
     keepListText();
     store.set(KEY,{settings,classes,cur}); loadClass();
     if (phase!=="question") answers={};
-    save(); $("settings").classList.add("hidden"); $("qNum").textContent=qnum; renderLadder(); sendState();
+    save(); syncSoon(); $("settings").classList.add("hidden"); $("qNum").textContent=qnum; renderLadder(); sendState();
     if (phase==="ready"){ if(lvlChanged||thChanged){ qid++; newQuestion(false);} else $("tnum").textContent=settings.dur; }
     if (!askedConnect && peer && peer.open && !conns.size){ askedConnect=true; $("connectModal").classList.remove("hidden"); }
   }

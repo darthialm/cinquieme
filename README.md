@@ -65,7 +65,7 @@ Le bouton **🎮 Jeux**, en haut de chaque page, ouvre la salle de jeux (`#/jeux
 
 ### Code d'accès et sauvegarde en ligne
 - À l'entrée de l'Espace professeur, le **code d'accès** du site de 6e marche aussi : il ouvre l'espace et règle la sauvegarde en ligne sur l'appareil (`acces.json`, le même fichier que sur le site de 6e ; s'il change en 6e, recopier `acces.json` ici). Le code `prof5e` de `reglages.js` ouvre toujours l'espace, sans rien régler.
-- L'Espace professeur est enregistré, chiffré, dans le **même dépôt GitHub privé** que le classeur de 6e, fichier `prof-5e.json` : contrôles (avec les résultats collés), listes d'élèves, classes, élèves en version aménagée, et le fichier pour la correction assistée de chaque contrôle. À l'ouverture, toutes les 30 s et après chaque modification.
+- L'Espace professeur est enregistré, chiffré, dans le **même dépôt GitHub privé** que le classeur de 6e, fichier `prof-5e.json` : contrôles (avec les résultats collés), listes d'élèves, classes, élèves en version aménagée, les classes de MathClash (prénoms ↔ cartes Plickers, ceintures, parties en cours), et le fichier pour la correction assistée de chaque contrôle. À l'ouverture, toutes les 30 s et après chaque modification.
 - Le **classeur** de 5e se synchronise de la même façon dans `classeur-5e.json` (encadré en bas du classeur). Si deux appareils ont modifié le classeur, il demande quelle version garder.
 - Rien à régler si le site de 6e est déjà synchronisé dans le navigateur : les deux sites sont à la même adresse (darthialm.github.io), ils partagent les réglages.
 - **📁 Mes contrôles** (carte Contrôle sur papier) : réimprimer les sujets, corrigé, fichier IA, supprimer. Les contrôles faits sur un autre appareil y apparaissent.
@@ -107,7 +107,8 @@ Espace professeur → carte **🥋 MathClash** → « Ouvrir l'écran à projete
   - ❤️ **Survie** : 3 ❤️ chacun, −1 par erreur ; à 0, l'élève devient 👻 fantôme et revient avec 1 ❤️ après 2 bonnes réponses de suite.
   - ⚡ La question bonus (toutes les 5 questions) existe dans tous les modes.
 - ⚙️ Réglages : classe et liste « Prénom numéro de carte », durée, niveau, thèmes (proportionnalité et pourcentages cochés au départ).
-- Les listes et les ceintures restent dans le navigateur du PC (clé `revisions5e-plickers`), elles ne sont ni publiées ni synchronisées.
+- **Listes de classe** : ⚙️ Réglages → « 📄 Importer des listes Plickers (PDF) » avec le PDF « Roster » de chaque classe téléchargé depuis Plickers (plusieurs PDF d'un coup, ou glissés sur la fenêtre). Le nom de la classe et les couples prénom ↔ n° de carte sont lus dans le PDF.
+- Les classes, ceintures et parties (clé `revisions5e-plickers`) ne sont jamais publiées sur le site : elles sont dans la **sauvegarde en ligne chiffrée** de l'Espace professeur (`prof-5e.json`, dépôt privé), synchronisées à l'ouverture de MathClash, environ toutes les minutes s'il y a du nouveau, et quand on quitte la page. Il faut que la sauvegarde soit réglée sur l'appareil (Espace professeur ouvert une fois avec le code d'accès).
 - Il faut internet (serveur public PeerJS pour relier le téléphone) et une adresse en HTTPS pour la caméra (GitHub Pages).
 
 ## Juniper Green (chapitre Divisibilité) (22/11/2026)

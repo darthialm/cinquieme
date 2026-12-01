@@ -127,14 +127,16 @@ document.addEventListener('DOMContentLoaded', () => {
    - acces.json (public) contient, chiffrés avec une clé tirée du CODE D'ACCÈS (PBKDF2), le dépôt GitHub privé,
      le jeton et la clé de synchronisation. C'est le même fichier, et donc le même code, que sur le site de 6e.
    - L'Espace professeur est enregistré, chiffré (AES-GCM), dans le fichier prof-5e.json de ce dépôt privé, à côté
-     de classeur.json et prof.json (6e). Il contient les contrôles (avec leurs résultats), les listes d'élèves, les
+     de classeur.json et prof.json (6e). Il contient les contrôles (avec leurs résultats), les listes d'élèves, les classes
+     de MathClash (mathclash/index.html charge ce fichier pour se synchroniser), les
      classes, les élèves en version aménagée, et pour chaque contrôle le fichier pour la correction assistée.
    - Réglages : ceux de la sauvegarde du site de 6e s'ils existent sur cet appareil (les deux sites sont à la même
      adresse darthialm.github.io, donc ils partagent le navigateur), sinon ceux donnés par le code d'accès.
    ========================================================= */
 const PSYNC_FILE = 'prof-5e.json', PSYNC_STATE = 'revisions5e-prof-sync', PSYNC_OWN = 'revisions5e-sync', PSYNC_6E = 'revisions6e-classeur-sync';
 const ACCES_FILES = ['acces.json', '../sixieme/acces.json'];
-const PSYNC_FIXED = ['revisions5e-controles', 'revisions5e-amenages', 'revisions5e-classes'];
+// revisions5e-plickers : classes de MathClash (prénom ↔ n° de carte), ceintures et parties en cours
+const PSYNC_FIXED = ['revisions5e-controles', 'revisions5e-amenages', 'revisions5e-classes', 'revisions5e-plickers'];
 const psSynced = (k) => PSYNC_FIXED.includes(k) || k.startsWith('revisions5e-liste-');
 let psBusy = false, psTimer = null, psSoon = null;
 const psRead = (k) => { try { const s = JSON.parse(localStorage.getItem(k) || 'null'); return s && s.repo && s.token && s.key ? { repo: s.repo, token: s.token, salt: s.salt, key: s.key } : null; } catch (e) { return null; } };
@@ -215,8 +217,14 @@ async function profSync() {
       return true;
     }
     if (localChanged || !remote) {
+      // Les fichiers pour la correction assistée ne se fabriquent que sur la page principale (controles-5e.js) :
+      // ailleurs (MathClash), on garde ceux déjà en ligne.
+      let ai = psAiFiles();
+      if (typeof ctlAll !== 'function' && remote) {
+        try { const u0 = psU8(remote.file.data); ai = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u0.slice(0, 12) }, key, u0.slice(12)))).ai || {}; } catch (e) { throw new Error('version en ligne illisible'); }
+      }
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ keys: local, ai: psAiFiles() }))));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ keys: local, ai }))));
       const u = new Uint8Array(12 + ct.length); u.set(iv); u.set(ct, 12);
       const file = { type: 'prof-5e-sync', v: 1, salt: cfg.salt, date: new Date().toISOString(), data: psB64(u) };
       const body = { message: 'Espace professeur 5e : enregistrement du ' + new Date().toLocaleString('fr-FR'), content: btoa(unescape(encodeURIComponent(JSON.stringify(file)))) };
