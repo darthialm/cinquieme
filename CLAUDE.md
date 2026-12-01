@@ -57,3 +57,19 @@ aucun nom). L'élève scanne le QR de sa copie (`#/m/ABC-07`) ou tape son code s
   avec `Moteur.trace({ jeu, ch, comp, ok, rep, att, err })` en solo et `ctx.trace(k, {…})` en duel (`Suivi.jeu` pour un
   jeu sans le moteur). Une progression gardée dans le navigateur : ajouter sa clé à `CLES` dans `suivi/suivi.js`,
   puis recopier `suivi.js` dans les deux sites.
+
+## MathClash : ajouter une séance de questions
+
+Le professeur demande par exemple « une séance pour demain : reconnaître les angles opposés par le sommet… ».
+1. Écrire la séance dans `mathclash/seances.js` (modèle et règles en haut du fichier) : `id` unique, `date` du cours
+   (AAAA-MM-JJ, la séance de « demain » est proposée en premier dans le jeu), `chapitre`, `titre`, `mots` (dont le
+   n° de séance du classeur, ex. `N7`), puis 8 à 15 `questions` : `q`, `choix` (2 à 4), `bonne` (indice), `sol`,
+   et `fig` si une figure aide. S'appuyer sur `classeur.html` (déroulé de la séance, questions Plickers) et sur le
+   cours du chapitre pour le vocabulaire et l'ordre des notions.
+2. Figures : uniquement avec `MC_FIG` (`mathclash/figures.js`), jamais d'image ni de dessin « à l'œil » : les
+   angles et les triangles y sont calculés aux vraies mesures. Choisir chaque figure pour ce qu'elle doit montrer
+   (et ne pas trahir la réponse : pas de symbole d'angle droit si l'élève doit trouver 90°). Les réponses peuvent
+   être des figures (`G.fig([...], {petit:true})`).
+3. Vérifier : `mathclash/index.html?apercu=<id>` montre chaque question, sa figure, la bonne réponse et la
+   correction (et les erreurs de format) ; regarder chaque figure. Puis monter le `?v=` de `seances.js` dans
+   `mathclash/index.html` et déposer `mathclash/seances.js` (et `figures.js` s'il a changé).

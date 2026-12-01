@@ -10,6 +10,8 @@
 <script src="../reglages.js"></script>
 <script>var CHAPTERS = []; /* espace-prof.js en a besoin ; MathClash n'a pas de chapitres */</script>
 <script src="../espace-prof.js?v=2026-12-01.1"></script>
+<script src="figures.js?v=2026-12-01.6"></script>
+<script src="seances.js?v=2026-12-01.6"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -102,6 +104,28 @@ input,select{font:inherit;background:var(--panel2);color:var(--txt);border:1px s
 .st.dn{box-shadow:0 0 0 3px var(--ko)}
 .st.saved{box-shadow:0 0 0 3px #60a5fa,0 0 14px #60a5fa}
 .rules{font-size:.82rem;color:var(--mut);line-height:1.35}
+/* Figures et séances */
+.qwrap{display:flex;align-items:center;gap:.7em}
+.qwrap .qt{flex:1;min-width:0}
+.qfig{flex:none}
+.qfig svg.mcfig{display:block;height:6.4em;width:auto;max-width:11em}
+.opt svg.mcfig{display:block;height:3.4em;width:auto;max-width:100%}
+.sol svg.mcfig{height:4.5em;width:auto;vertical-align:middle}
+.slist{display:flex;flex-direction:column;gap:6px;margin:12px 0;max-height:58vh;overflow:auto}
+.sitem{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:10px 12px;font-weight:400}
+.sitem.on{border-color:var(--acc)}
+.sitem b{display:block} .sitem small{color:var(--mut)}
+.sdate{flex:none;min-width:6.5em;font-weight:700;color:var(--D)}
+.sprev{margin-left:auto;text-decoration:none;font-size:1.25rem;padding:0 4px}
+.apercu{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+.apq{display:flex;gap:14px;background:var(--panel);border-radius:14px;padding:14px;margin:10px 0;font-size:1.2rem}
+.apn{font-weight:800;font-size:1.4rem;color:var(--D);min-width:1.5em}
+.apbody{flex:1;min-width:0}
+.apch{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;list-style:upper-alpha;padding-left:1.6em;margin:10px 0}
+.apch li.good{color:var(--ok);font-weight:700}
+.apercu .qfig svg.mcfig{height:9em;max-width:16em}
+.apercu .apch svg.mcfig{height:4.5em;width:auto}
+.aperr{color:#fca5a5;white-space:pre-wrap;background:#3b0d1a;padding:10px;border-radius:10px}
 .ladder{overflow:hidden}
 .who{display:flex;flex-wrap:wrap;gap:6px;min-height:0;overflow:hidden}
 .st.ghost{opacity:.6;filter:grayscale(.6)}
@@ -211,6 +235,7 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
     <span class="chip" id="classChip"></span>
     <span class="chip">Question <b id="qNum">1</b></span>
     <button class="chip phone-pill" id="modeChip" title="Changer de mode de jeu"></button>
+    <button class="chip phone-pill" id="seanceChip" title="Choisir une séance (touche S)">📚 <b>Au hasard</b></button>
     <span class="chip" id="trophyChip" title="Défis classe réussis">🏆 <b id="trophies">0</b></span>
     <div class="spacer"></div>
     <button class="chip phone-pill" id="phonePill" title="Relier le téléphone"><span class="dot" id="phoneDot"></span><span id="phoneTxt">Connexion…</span> · code <b id="sessCode">····</b></button>
@@ -250,6 +275,15 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
       <div class="qrbig" id="qr"></div>
       <p style="font-size:2.6rem;font-weight:800;letter-spacing:.25em;margin:10px 0" id="sessCode2">····</p>
       <button id="connClose">Continuer sans téléphone</button>
+    </div>
+  </div>
+  <div class="modal hidden" id="seanceModal">
+    <div class="box" style="width:min(760px,100%)">
+      <h2 style="margin-bottom:8px">📚 Choisir une séance</h2>
+      <input id="seanceSearch" type="search" autocomplete="off" placeholder="Rechercher : demain, angles, pourcentages, N7…" style="width:100%;font-size:1.1rem">
+      <div id="seanceList" class="slist"></div>
+      <p style="color:var(--mut);font-size:.8rem;margin:0 0 10px">Les séances sont écrites dans <code>mathclash/seances.js</code> (format expliqué en haut du fichier) ; 👁 ouvre l'aperçu des questions avec les réponses.</p>
+      <button id="seanceClose">Fermer</button>
     </div>
   </div>
   <div class="toast" id="toast"></div>
@@ -762,7 +796,7 @@ const Screen = (() => {
      { list (texte collé), belts {carte: 0..4}, st {carte: {k: série, sh: bouclier, star: étoiles}}, troph, qnum, v } */
   const KEY="revisions5e-plickers";
   const S = store.get(KEY, null) || {};
-  const settings = Object.assign({mode:"ladder", dur:30, lvl:2, auto:false, noAns:"stay", themes:["prop","pct"]}, S.settings||{});
+  const settings = Object.assign({seance:"", mode:"ladder", dur:30, lvl:2, auto:false, noAns:"stay", themes:["prop","pct"]}, S.settings||{});
   const classes = S.classes || {};
   let cur = S.cur && classes[S.cur] ? S.cur : (Object.keys(classes)[0] || "");
   let belts={}, stats={}, troph=0, qnum=1, ms={};
@@ -870,6 +904,9 @@ const Screen = (() => {
   function init(){
     $("screen").classList.remove("hidden");
     loadClass();
+    const askSea=new URLSearchParams(location.search).get("seance");
+    if (askSea && seanceById(askSea) && askSea!==settings.seance){ settings.seance=askSea; setSpos(0); }
+    if (settings.seance && !activeSeance()) settings.seance="";
     newQuestion(false);
     if (!ROSTER.length) openSettings();
     $("btnLaunch").onclick=launch; $("btnReveal").onclick=reveal; $("btnNext").onclick=next;
@@ -882,6 +919,10 @@ const Screen = (() => {
       MODES[m].reset(); lastDelta={}; save(); renderMode(); };
     $("sTeams").onclick=()=>{ if(!confirm("Tirer au sort de nouvelles équipes (Rouges / Bleus) ?")) return; ms.tug.teams=makeTeams(); save(); renderMode(); $("sTeamsMsg").textContent="✔ Nouvelles équipes tirées au sort."; };
     $("modeChip").onclick=openSettings;
+    $("seanceChip").onclick=openSeances; $("seanceClose").onclick=()=>$("seanceModal").classList.add("hidden");
+    $("seanceSearch").oninput=renderSeanceList;
+    $("seanceSearch").onkeydown=e=>{ if(e.key==="Enter"){ const b=$("seanceList").querySelector(".sitem"); if(b) chooseSeance(b.dataset.id); } if(e.key==="Escape") $("seanceModal").classList.add("hidden"); };
+    $("seanceList").onclick=e=>{ if (e.target.closest(".sprev")) return; const b=e.target.closest(".sitem"); if (b) chooseSeance(b.dataset.id); };
     $("sDemo").onclick=()=>{ $("settings").classList.add("hidden"); simulate(); };
     $("btnWebcam").onclick=LocalCam.toggle; $("lvClose").onclick=LocalCam.stop;
     document.addEventListener("keydown",e=>{
@@ -890,6 +931,7 @@ const Screen = (() => {
       else if (e.key==="r"||e.key==="R") reveal();
       else if (e.key==="n"||e.key==="N") next();
       else if (e.key==="f"||e.key==="F") fullscreen();
+      else if (e.key==="s"||e.key==="S"){ e.preventDefault(); openSeances(); }
     });
     let rz; window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ fitQuestion(); fitLadder(); },120); });
     document.fonts?.ready.then(()=>{ fitQuestion(); fitLadder(); });
@@ -944,11 +986,15 @@ const Screen = (() => {
   function newQuestion(inc){
     if (inc){ qnum++; save(); }
     clearTimeout(moveTimer);
-    q=makeQuestion(settings.themes, +settings.lvl); qid++; answers={}; phase="ready"; accepting=false; lastDelta={};
+    const sea=activeSeance();
+    if (sea && spos()<sea.questions.length) q=questionFromSeance(sea, spos());
+    else { q=makeQuestion(settings.themes, +settings.lvl); if (sea) q.theme="🎲 "+q.theme+" · séance terminée"; }
+    renderSeanceChip();
+    qid++; answers={}; phase="ready"; accepting=false; lastDelta={};
     bonus = qnum%5===0;
     $("bonusTag").classList.toggle("hidden",!bonus); $("bonusTag").textContent="⚡ QUESTION BONUS : "+MODES[mode()].bonusTxt;
     $("qNum").textContent=qnum; $("qTheme").textContent=q.theme; $("qLevel").textContent="Niveau "+settings.lvl;
-    $("qText").innerHTML=`<div>${q.text}</div>`;
+    $("qText").innerHTML = q.fig ? `<div class="qwrap"><div class="qt">${q.text}</div><div class="qfig">${q.fig}</div></div>` : `<div>${q.text}</div>`;
     $("opts").innerHTML=q.choices.map((c,i)=>`<div class="opt" data-l="${"ABCD"[i]}"><span class="L">${"ABCD"[i]}</span><span>${c}</span><span class="cnt"></span><div class="bar"></div></div>`).join("");
     $("sol").classList.add("hidden");
     $("tfill").style.width="100%"; $("tbar").classList.remove("low"); $("tnum").textContent=settings.dur;
@@ -1015,7 +1061,66 @@ const Screen = (() => {
       setTimeout(()=>{ if (qid===myQ && res.fx) res.fx(); },1000);
     },1300);
   }
-  function next(){ if (phase==="question") return; clearInterval(timerIv); newQuestion(phase==="revealed"); }
+  function next(){
+    if (phase==="question") return; clearInterval(timerIv);
+    const sea=activeSeance();
+    if (sea && spos()<sea.questions.length){
+      setSpos(spos()+1);
+      if (spos()===sea.questions.length) setTimeout(()=>{ confetti(0.5); toast("🎉 SÉANCE TERMINÉE !", "la suite : questions au hasard (📚 pour changer)", 2600); },200);
+    }
+    newQuestion(phase==="revealed"); save();
+  }
+
+  /* ---------- Séances préparées (seances.js) ---------- */
+  let memPos={};
+  const allSeances = () => window.MC_SEANCES || [];
+  const seanceById = id => allSeances().find(x=>x.id===id);
+  const activeSeance = () => settings.seance ? seanceById(settings.seance) : null;
+  const spos = () => { const c=classes[cur], id=settings.seance; return (c&&c.spos&&c.spos[id]!=null) ? c.spos[id] : (memPos[id]||0); };
+  function setSpos(i){ const id=settings.seance; memPos[id]=i; if (cur&&classes[cur]) classes[cur].spos=Object.assign({}, classes[cur].spos, {[id]:i}); }
+  function questionFromSeance(sea, i){
+    const Q=sea.questions[i], idx=Q.choix.map((_,k)=>k), order=Q.ordre ? idx : shuffle(idx);
+    return { theme:`📚 ${sea.chapitre||"Séance"} · ${i+1}/${sea.questions.length}`, text:Q.q, fig:Q.fig||"", choices:order.map(k=>Q.choix[k]), correct:"ABCD"[order.indexOf(Q.bonne)], sol:Q.sol||"" };
+  }
+  function renderSeanceChip(){
+    const sea=activeSeance(), t=sea ? (sea.titre.length>34 ? sea.titre.slice(0,32)+"…" : sea.titre) : "";
+    $("seanceChip").innerHTML = sea ? `📚 <b>${esc(t)}</b> ${Math.min(spos()+1,sea.questions.length)}/${sea.questions.length}` : "📚 <b>Au hasard</b>";
+  }
+  const normTxt = x => String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  function jourRel(d){
+    if (!d) return null; const t=new Date(); t.setHours(0,0,0,0);
+    return Math.round((new Date(d+"T00:00:00")-t)/864e5);
+  }
+  function dateLabel(d){
+    const k=jourRel(d); if (k==null) return "";
+    return k===0?"Aujourd'hui":k===1?"Demain":k===-1?"Hier":new Date(d+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  }
+  function openSeances(){
+    $("seanceModal").classList.remove("hidden"); $("seanceSearch").value=""; renderSeanceList();
+    setTimeout(()=>$("seanceSearch").focus(),50);
+  }
+  function renderSeanceList(){
+    const words=normTxt($("seanceSearch").value).split(/\s+/).filter(Boolean);
+    const rank=x=>{ const k=jourRel(x.date); return k==null?5000 : k>=0 ? k : 1000-k; }; // à venir d'abord (demain avant après-demain), puis les passées
+    const items=[...allSeances()].sort((a,b)=>rank(a)-rank(b)).filter(x=>{
+      const hay=normTxt([x.titre,x.chapitre,x.mots,x.id,x.date,dateLabel(x.date)].join(" ")); return words.every(w=>hay.includes(w)); });
+    const errs=typeof MC_verifierSeances==="function" ? MC_verifierSeances() : [];
+    $("seanceList").innerHTML =
+      (errs.length ? `<p style="color:var(--warn);margin:0">⚠ ${errs.length} problème(s) dans seances.js : voir l'aperçu 👁.</p>` : "") +
+      (words.length ? "" : `<button class="sitem${settings.seance?"":" on"}" data-id=""><span class="sdate">🎲</span><span><b>Questions au hasard</b><small>thèmes cochés dans ⚙️ Réglages</small></span></button>`) +
+      (items.map(x=>{ const on=x.id===settings.seance, n=x.questions.length;
+        return `<button class="sitem${on?" on":""}" data-id="${esc(x.id)}"><span class="sdate">${dateLabel(x.date)||"—"}</span><span><b>${esc(x.titre)}</b><small>${esc(x.chapitre||"")} · ${n} question${n>1?"s":""}${on?` · en cours : question ${Math.min(spos()+1,n)}`:""}</small></span><a class="sprev" href="?apercu=${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Aperçu des questions et des réponses">👁</a></button>`; }).join("")
+       || `<p style="color:var(--mut)">Aucune séance ne correspond.</p>`);
+  }
+  function chooseSeance(id){
+    const was=settings.seance, sea=id?seanceById(id):null;
+    settings.seance=id;
+    if (sea && (id!==was || spos()>=sea.questions.length)) setSpos(0);
+    save(); $("seanceModal").classList.add("hidden");
+    if (phase!=="question"){ qid++; newQuestion(false); }
+    else renderSeanceChip();
+    if (sea) toast("📚 "+(sea.chapitre||"Séance"), sea.questions.length+" questions", 1600);
+  }
   const isOk = id => !!(answers[id] && answers[id].ans===q.correct);
   const mode = () => MODES[settings.mode] ? settings.mode : "ladder";
   const plural = (n,s,p) => n>1 ? p : s;
@@ -1489,8 +1594,26 @@ const Phone = (() => {
 /* =====================================================================
    DÉMARRAGE
    ===================================================================== */
+/** Aperçu d'une séance (ou de toutes) : questions, figures, bonne réponse en vert, correction */
+function renderApercu(id){
+  const list=(window.MC_SEANCES||[]).filter(x=>id==="tout"||x.id===id);
+  const errs=typeof MC_verifierSeances==="function" ? MC_verifierSeances() : [];
+  document.title="Aperçu des séances — MathClash";
+  const sec=document.createElement("section"); sec.className="apercu";
+  sec.innerHTML=`<h1 style="margin-top:0">📚 Aperçu des séances</h1>`
+    + (errs.length ? `<pre class="aperr">${esc(errs.join("\n"))}</pre>` : "")
+    + (list.length ? list.map(x=>`<h2>${esc(x.titre)}</h2><p style="color:var(--mut)">id : ${esc(x.id)} · ${esc(x.date||"sans date")} · ${x.questions.length} questions · <a style="color:var(--B)" href="?mode=screen&seance=${encodeURIComponent(x.id)}">jouer cette séance</a></p>`
+      + x.questions.map((Q,i)=>`<div class="apq"><div class="apn">${i+1}</div><div class="apbody"><div class="qwrap"><div class="qt">${Q.q}</div>${Q.fig?`<div class="qfig">${Q.fig}</div>`:""}</div>
+        <ol class="apch">${(Q.choix||[]).map((c,k)=>`<li class="${k===Q.bonne?"good":""}">${c}${k===Q.bonne?" ✔":""}</li>`).join("")}</ol>
+        <div class="sol">💡 ${Q.sol||"<i>pas de correction</i>"}</div></div></div>`).join("")).join("")
+      : `<p>Aucune séance « ${esc(id)} ».</p>`);
+  document.body.appendChild(sec);
+}
+
 (function boot(){
   const mode=new URLSearchParams(location.search).get("mode");
+  const apercu=new URLSearchParams(location.search).get("apercu");
+  if (apercu) return renderApercu(apercu);
   // L'écran projeté (listes de classe, ceintures) n'est ouvert qu'avec l'Espace professeur déverrouillé
   // sur cet appareil, comme le classeur. Le mode téléphone ne contient aucune donnée : il reste libre.
   let profOk=false;
