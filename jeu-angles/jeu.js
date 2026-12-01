@@ -419,6 +419,7 @@
   function answer(opt, btn) {
     const R = G.R;
     if (R.phase !== 'ask') return;
+    R.rep = opt;
     if (opt === R.answer) { btn.classList.add('good'); success(); return; }
     btn.classList.add('bad');
     const ok = [...document.querySelectorAll('#panel .ch')].find((b) => R.options[b.dataset.i] === R.answer);
@@ -459,6 +460,8 @@
       return;
     }
     // erreur : un cœur en moins, mais on continue la même figure
+    if (c !== R.cat) window.Suivi && Suivi.jeu({ jeu: 'z-ou-f', ch: 'angles', comp: `zouf:pairs:${R.cat}`, ok: false,
+      rep: `couple ${NAME[c] || c}`, att: NAME[R.cat] || R.cat, err: 'mauvais couple', extra: { mission: G.M && G.M.id } });
     Snd.bad(); G.errors++; G.hearts--; G.combo = 0; refreshHud();
     const st = document.getElementById('stage'); st.classList.remove('ko'); void st.offsetWidth; st.classList.add('ko');
     const msg = c === R.cat ? 'Ce couple est déjà trouvé.' : `${why(A, s)}<br>${R.cat === 'ai' ? 'Il faut deux angles <b>dans la bande</b>, <b>de part et d’autre</b> de la sécante.' : 'Il faut deux angles du <b>même côté</b> de la sécante, <b>un dedans</b> et <b>un dehors</b> de la bande.'}`;
@@ -480,8 +483,16 @@
   }
 
   /* ---------- Fin d'une question ---------- */
+  /** suivi des élèves : une figure réussie ou ratée */
+  function suiviZF(ok, html, timeout) {
+    const R = G.R;
+    window.Suivi && Suivi.jeu({ jeu: 'z-ou-f', ch: 'angles', comp: `zouf:${R.juge || R.mode}:${R.cat}`, ok,
+      rep: timeout ? '(temps écoulé)' : R.rep != null ? String(R.rep) : null, att: ok ? null : R.answer != null ? String(R.answer) : null,
+      err: ok || !html ? null : html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60), extra: { mission: G.M && G.M.id, figure: G.i + 1 } });
+  }
   function success() {
     const R = G.R;
+    suiviZF(true);
     R.phase = 'done'; stopLoop();
     const left = Math.max(0, (R.deadline - now()) / 1000);
     if (R.mode !== 'pairs') G.combo++;
@@ -504,6 +515,7 @@
 
   function fail(html, timeout) {
     const R = G.R;
+    suiviZF(false, html, timeout);
     R.phase = 'explain'; stopLoop();
     Snd.bad(); G.errors++; G.hearts--; G.combo = 0; G.res[G.i] = 'ko'; G.i++;
     if (R.mode === 'choice' && !R.juge) { G.focus = R.cat; G.focusN = 2; }

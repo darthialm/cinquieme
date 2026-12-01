@@ -246,11 +246,15 @@
   function play(n, who) {
     G.used[n] = 1; G.chain.push({ n, who }); G.last = n;
   }
+  /** suivi des élèves : un coup (multiple ou diviseur du nombre précédent ?) */
+  const suiviCoup = (last, n, kind) => ({ jeu: 'juniper', ch: 'divisibilite', comp: 'juniper:multiple-diviseur', ok: linked(n, last), rep: `${last} → ${n}`,
+    err: linked(n, last) ? null : 'ni multiple ni diviseur', extra: { partie: kind } });
   function tapMe(n) {
     const g = G;
     if (!g || g.over || g.turn !== 'me' || g.used[n]) return;
     const free = g.kind === 'chain';
     if (g.last === null && !free && n % 2) { Snd.bad(); g.msg = `<div class="explain">${ODD_MSG}</div>`; render(); return; }
+    if (g.last !== null) window.Moteur.trace(suiviCoup(g.last, n, g.kind));
     if (g.last !== null && !linked(n, g.last)) {
       g.hearts--; Snd.bad();
       g.msg = `<div class="explain">💔 ${whyNot(g.last, n)}</div>`;
@@ -325,7 +329,7 @@
     { id: '60', nom: 'Jungle 1 – 60', desc: 'Pour les experts' },
   ];
   function duel() {
-    window.Moteur.match({ jeu: 'juniper-5e', titre: 'Juniper Green', niveauScolaire: 'cinquième', theme: 'juniper', icone: '🌲', sound: Snd, niveaux: DLV, modes: DMODES, quitter: home,
+    window.Moteur.match({ jeu: 'juniper-5e', ch: 'divisibilite', titre: 'Juniper Green', niveauScolaire: 'cinquième', theme: 'juniper', icone: '🌲', sound: Snd, niveaux: DLV, modes: DMODES, quitter: home,
       start: (ctx) => duelGame(ctx) });
   }
   function duelGame(ctx) {
@@ -357,6 +361,7 @@
       if (done || turn !== k || used[n]) return;
       const nm = esc(ctx.P[k].nom);
       if (last === null && n % 2) { Snd.bad(); log = ODD_MSG; show(); return; }
+      if (last !== null) ctx.trace(k, suiviCoup(last, n, 'duel'));
       if (last !== null && !linked(n, last)) {
         hearts[k]--; errs[k]++; Snd.bad();
         log = `💔 ${nm} : ${whyNot(last, n)}`;

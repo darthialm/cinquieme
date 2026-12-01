@@ -2224,7 +2224,7 @@ function makePlayer(host, scene, { atEnd = false } = {}) {
 /* =========================================================
    LECTURE À VOIX HAUTE
    ========================================================= */
-const CAN_SPEAK = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+const CAN_SPEAK = false; // lecture à voix haute (🔊 Écouter) désactivée
 const FRAC_NAMES = { 2: ['demi', 'demis'], 3: ['tiers', 'tiers'], 4: ['quart', 'quarts'] };
 function fracWords(a, b) {
   if (/^\d+$/.test(a) && /^\d+$/.test(b)) {
@@ -2333,7 +2333,7 @@ try { stats = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { stats
 function persist() { try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch (e) { /* stockage indisponible */ } }
 function saveStat(key, good, helped) {
   const s = stats[key] || (stats[key] = { ok: 0, total: 0, hint: 0 });
-  s.total++;
+  s.total++; s.last = Date.now();
   if (good) { s.ok++; if (helped) s.hint = (s.hint || 0) + 1; }
   persist();
 }
@@ -2341,6 +2341,7 @@ function saveStat(key, good, helped) {
 const NEED = 2;
 function updateWeak(key, good, helped) {
   const w = stats._weak || (stats._weak = {});
+  (stats._wt || (stats._wt = {}))[key] = Date.now();   // heure : sert à fusionner « Mes erreurs » entre appareils (suivi.js)
   let out = null;
   if (!good) { out = key in w ? 'still' : 'added'; w[key] = 0; }
   else if (key in w) {
@@ -2397,6 +2398,30 @@ function levelPick(gen, level, seen) {
   if (seen) seen.add(c.__key);
   return c;
 }
+/* Chapitres où le bouton « 🤖 Comprendre mon erreur » apparaît (essai : les fractions) */
+const IA_CH = new Set(['fractions', 'fractions2']);
+/* Texte lisible par l'IA : les fractions empilées (F(n, d)) deviennent « n/d » au lieu de « nd » */
+function iaFracs(el) {
+  el.querySelectorAll('.frac').forEach((f) => {
+    const [n, d] = f.children;
+    const p = (e) => { const s = e.textContent.replace(/\s+/g, ' ').trim(); return /[ +−×÷-]/.test(s.replace(/^−/, '')) ? `(${s})` : s; };   // (6 ÷ 6)/(60 ÷ 6)
+    const t = document.createTextNode(n && d ? ` ${p(n)}/${p(d)} ` : f.textContent);
+    if (f.querySelector('mark')) { const m = document.createElement('mark'); m.append(t); f.replaceWith(m); } else f.replaceWith(t);
+  });
+  return el;
+}
+const iaTexte = (html) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); return Suivi.texte(iaFracs(d).innerHTML); };
+/* Réponse de l'élève : chaque case remplie (une fraction à deux cases donne « 3/4 ») ; sinon, la réponse du suivi */
+function iaReponse(qEl) {
+  const c = qEl.cloneNode(true), orig = qEl.querySelectorAll('input'), copies = c.querySelectorAll('input');
+  copies.forEach((i, n) => {
+    if (i.type === 'radio' || i.type === 'checkbox' || i.type === 'hidden' || i.type === 'button') return;
+    const m = document.createElement('mark'); m.textContent = orig[n].value.trim() || '(vide)'; i.replaceWith(m);
+  });
+  iaFracs(c);
+  const parts = [...c.querySelectorAll('mark')].filter((m) => !m.parentElement.closest('mark')).map((m) => m.textContent.replace(/\s+/g, ' ').trim());
+  return (parts.length ? parts.join(' | ') : Suivi.reponse(qEl) || '').slice(0, 200);
+}
 const SERIE_N = 8;
 const serieLevel = (i) => (i < 3 ? 1 : i < 6 ? 2 : 3);
 function makeExercise(root, gen, opts = {}) {
@@ -2404,7 +2429,17 @@ function makeExercise(root, gen, opts = {}) {
   const serie = !limit && !opts.weakCh && opts.key ? SERIE_N : 0;
   let seen = new Set(), sHist = [];
   let cur = null, answered = false, count = 0, good = 0, history = [], used = 0, animSeen = false, tries = 0, helpedCount = 0;
+  let t0 = 0, rep1 = null, remed = null;   // pour le suivi : début de la question, 1re réponse et erreur classique reconnue
   if (opts.makeGen) gen = opts.makeGen();
+  const src = opts.src || (limit && !opts.help ? 'blanc' : opts.weakCh ? 'remed' : 'exo');
+  function suivi(k, ok, rep, msg) {
+    if (!window.Suivi || !Suivi.connecte()) return;
+    try {
+      Suivi.log({ src, ch: (GENS[k] && GENS[k].ch) || opts.ch || null, comp: k || null, ok, essai: tries + 1, aide: used + (animSeen ? 1 : 0),
+        ms: t0 ? Date.now() - t0 : null, rep: rep1 || rep, att: ok ? null : Suivi.texte(msg), err: remed,
+        extra: { q: (Suivi.texte(cur && cur.q) || '').slice(0, 300), rep2: rep1 ? rep : undefined } });
+    } catch (e) { /* le suivi ne doit jamais gêner l'exercice */ }
+  }
 
   root.innerHTML = `
     <div class="ex-bar"><span class="ex-count"></span>${CAN_SPEAK ? '<button type="button" class="mini ex-say" title="Écouter l\'énoncé">🔊 Écouter</button>' : ''}<span class="ex-score"></span></div>
@@ -2416,13 +2451,14 @@ function makeExercise(root, gen, opts = {}) {
       <button type="button" class="btn primary ex-check">Vérifier</button>
       <button type="button" class="btn ex-hint">💡 Un indice</button>
       <button type="button" class="btn ex-film">🎬 Voir la construction</button>
+      <button type="button" class="btn ex-ia" hidden>🤖 Comprendre mon erreur</button>
       <button type="button" class="btn ex-next">Question suivante →</button>
     </div>`;
   const $ = (s) => root.querySelector(s);
   const qEl = $('.ex-q'), fb = $('.ex-fb'), hEl = $('.ex-hints'), aEl = $('.ex-anim');
   const bCheck = $('.ex-check'), bNext = $('.ex-next'), bHint = $('.ex-hint'), bFilm = $('.ex-film'), bSay = $('.ex-say');
-  const cEl = $('.ex-count'), sEl = $('.ex-score');
-  let restart = null;
+  const cEl = $('.ex-count'), sEl = $('.ex-score'), bIa = $('.ex-ia');
+  let restart = null, lastMsg = '';
   const label = () => cur.label || GENS[cur.key || opts.key]?.label || '';
   const helped = () => used > 0 || animSeen || tries > 0;
 
@@ -2447,6 +2483,7 @@ function makeExercise(root, gen, opts = {}) {
     stopSpeaking();
     cur = serie ? levelPick(gen, serieLevel(count), seen) : gen();
     answered = false; used = 0; animSeen = false; tries = 0;
+    t0 = Date.now(); rep1 = null; remed = null;
     root.classList.remove('done');
     delete qEl.dataset.sel;
     qEl.innerHTML = cur.q;
@@ -2457,6 +2494,7 @@ function makeExercise(root, gen, opts = {}) {
     bNext.textContent = cur.empty ? 'Actualiser' : limit ? 'Passer cette question →' : 'Question suivante →';
     bNext.disabled = false;
     if (bSay) bSay.hidden = !!cur.empty;
+    bIa.hidden = true;
     hintButton();
     if (cur.mount) cur.mount(qEl);
     bar();
@@ -2493,6 +2531,36 @@ function makeExercise(root, gen, opts = {}) {
     aEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
+  /* Aide de l'IA (serveur de suivi → Mistral) : après une réponse fausse, pour un élève connecté,
+     dans les chapitres de IA_CH. Une seule demande par question ; le serveur limite le nombre par jour. */
+  function iaPossible(k) {
+    const ch = (GENS[k] && GENS[k].ch) || opts.ch;
+    return !limit && !cur.empty && IA_CH.has(ch) && !!(window.Suivi && Suivi.connecte() && Suivi.appel);
+  }
+  function askIa() {
+    const k = cur.key || opts.key, rep = iaReponse(qEl);
+    bIa.disabled = true; bIa.textContent = '🤖 L\'IA réfléchit…';
+    const box = document.createElement('div');
+    box.className = 'hint-box ia-box';
+    Suivi.appel('indice', {
+      ch: (GENS[k] && GENS[k].ch) || opts.ch || null, comp: k || null,
+      q: (iaTexte(cur.q) || '').slice(0, 600),
+      rep: rep1 && rep1 !== rep ? `1er essai : ${rep1} ; 2e essai : ${rep}` : rep,
+      corr: (iaTexte(lastMsg) || '').slice(0, 600),
+    }).then((j) => {
+      box.innerHTML = '<b>🤖 Ce que l\'IA remarque :</b> <span></span><p class="small muted">L\'IA peut se tromper : en cas de doute, demande à ton professeur.</p>';
+      box.querySelector('span').textContent = j.indice;   // texte seul : rien de ce que renvoie l'IA n'est interprété
+    }).catch((e) => {
+      box.innerHTML = '<b>🤖</b> <span></span>';
+      box.querySelector('span').textContent = e.message || 'L\'aide de l\'IA n\'est pas disponible.';
+    }).finally(() => {
+      bIa.hidden = true;
+      fb.appendChild(box);   // sous la correction ; effacé avec elle à la question suivante
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+  bIa.addEventListener('click', askIa);
+
   function check() {
     if (answered || cur.empty) return;
     // 1er essai : si l'erreur est une erreur classique, on la signale et on laisse un 2e essai
@@ -2500,6 +2568,7 @@ function makeExercise(root, gen, opts = {}) {
       const m = cur.remediate(qEl);
       if (m) {
         tries = 1;
+        if (window.Suivi) { rep1 = Suivi.reponse(qEl); remed = (Suivi.texte(m) || '').slice(0, 60); }
         fb.className = 'ex-fb remed';
         fb.innerHTML = `<strong>🤔 Regarde bien…</strong> ${m}<p class="small">Corrige ta réponse, puis clique à nouveau sur « Vérifier ». C'est ton deuxième essai.</p>`;
         return;
@@ -2515,6 +2584,7 @@ function makeExercise(root, gen, opts = {}) {
     if (k && !limit) saveStat(k, res.ok, h);
     const w = k ? updateWeak(k, res.ok, h) : null;
     if (w && GENS[k]) refreshWeakBadge(GENS[k].ch);
+    suivi(k, res.ok, window.Suivi ? Suivi.reponse(qEl) : null, res.msg);
     if (res.ok && h) helpedCount++;
     if (limit) history.push({ label: label(), ok: res.ok, helped: res.ok && h });
     if (serie) sHist.push({ ok: res.ok, h, lv: serieLevel(count - 1) });
@@ -2523,6 +2593,9 @@ function makeExercise(root, gen, opts = {}) {
     fb.className = 'ex-fb ' + (res.ok ? 'ok' : 'ko');
     const head = res.ok ? (h ? '<strong>✔ Bravo, avec un peu d\'aide !</strong> ' : '<strong>✔ Bravo !</strong> ') : '<strong>✘ Pas tout à fait.</strong> ';
     fb.innerHTML = head + res.msg + (w && !limit ? weakNote[w](label()) : '');
+    lastMsg = res.msg;
+    bIa.hidden = res.ok || !iaPossible(k);
+    bIa.disabled = false; bIa.textContent = '🤖 Comprendre mon erreur';
     bCheck.disabled = true;
     filmButton();
     hintButton();
@@ -2537,7 +2610,7 @@ function makeExercise(root, gen, opts = {}) {
       const list = `<ul class="res-list">${history.map((x) => `<li class="${x.ok ? 'ok' : 'ko'}">${x.label}${x.helped ? ' <span class="small muted">(avec aide)</span>' : ''}</li>`).join('')}</ul>`;
       qEl.innerHTML = opts.summary({ good, limit, helpedCount, history }).replace('{{LIST}}', list);
       fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-      bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true;
+      bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
       bNext.textContent = opts.restartLabel || 'Recommencer';
       sEl.textContent = ''; cEl.textContent = '';
       restart = () => {
@@ -2562,7 +2635,7 @@ function makeExercise(root, gen, opts = {}) {
       <ul>${history.map((x) => `<li class="${x.ok ? 'ok' : 'ko'}">${x.label}</li>`).join('')}</ul>
       ${weak ? `<p><a class="btn primary" href="#/${opts.ch}/erreurs">Retravailler mes erreurs →</a></p>` : ''}</div>`;
     fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true;
+    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
     bNext.textContent = 'Recommencer un contrôle';
     sEl.textContent = ''; cEl.textContent = '';
     restart = () => {
@@ -2585,7 +2658,7 @@ function makeExercise(root, gen, opts = {}) {
       <div class="lvls">${[1, 2, 3].map((L) => `<span><b>Niveau ${L}</b> ${sHist.filter((x) => x.lv === L).map((x) => (x.ok ? (x.h ? '<span class="ok" title="avec aide">✔</span>' : '<span class="ok">✔</span>') : '<span class="ko">✘</span>')).join(' ')}</span>`).join('')}</div>
       ${sans < good ? `<p class="small muted">${good - sans} réussie${good - sans > 1 ? 's' : ''} avec un indice ou un deuxième essai.</p>` : ''}</div>`;
     fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true;
+    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
     bNext.textContent = 'Nouvelle série (8 questions)';
     cEl.textContent = 'Série terminée'; sEl.textContent = '';
     restart = () => { restart = null; count = 0; good = 0; sHist = []; seen = new Set(); render(true); };
@@ -2596,6 +2669,7 @@ function makeExercise(root, gen, opts = {}) {
     if (limit && !answered) {
       count++; history.push({ label: label() + ' (passée)', ok: false });
       if (cur.key) updateWeak(cur.key, false, false);
+      suivi(cur.key || opts.key, false, '(passée)', null);
     }
     if (limit && count >= limit) { summary(); return; }
     render(true);

@@ -505,11 +505,19 @@
     if (led) { led.animate([{ transform: 'scale(1.25)', color: '#fff' }, { transform: 'none' }], { duration: 400 }); }
   }
 
+  /* ---------- Suivi des élèves ---------- */
+  const calcTxt = (toks) => toks.map(tokTxt).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+  const opTxt = (toks, k) => `${toks[k - 1].v} ${sym(toks[k].v)} ${toks[k + 1].v}`;
+  const suivi = (ev) => { if (window.Suivi) Suivi.jeu(Object.assign({ jeu: 'code-rouge', ch: 'calculs' }, ev, { extra: Object.assign({ zone: G && G.z && G.z.id }, ev.extra || {}) })); };
+
   /* ---------- Actions du joueur ---------- */
   function cut(k, btn) {
     const B = G.bomb;
     if (B.phase !== 'cut') return;
-    if (validOps(B.toks).includes(k)) {
+    const okOps = validOps(B.toks);
+    suivi({ comp: 'coderouge:priorite', ok: okOps.includes(k), rep: opTxt(B.toks, k), att: okOps.includes(k) ? null : okOps.map((i) => opTxt(B.toks, i)).join(' ou '),
+      err: okOps.includes(k) ? null : whyWrong(B.toks, k).replace(/<[^>]+>/g, '').split(':')[0].trim(), extra: { calcul: calcTxt(B.toks) } });
+    if (okOps.includes(k)) {
       Snd.snip(); clearToast();
       const s = applyAt(B.toks, k);
       B.pending = { k, ...s, choices: choicesFor(s.a, s.op, s.b, s.res, G.z.nch || 3) };
@@ -526,6 +534,8 @@
     const B = G.bomb;
     if (B.phase !== 'pick') return;
     const P = B.pending;
+    suivi({ comp: 'coderouge:calcul-' + OPNOM[P.op], ok: v === P.res, rep: `${P.a} ${sym(P.op)} ${P.b} = ${v}`, att: v === P.res ? null : String(P.res),
+      err: v === P.res ? null : P.op === '×' && v === P.a + P.b ? 'addition au lieu de multiplication' : null });
     if (v === P.res) {
       Snd.good(); clearToast();
       B.toks = P.toks; B.pending = null;
@@ -542,6 +552,7 @@
   function answerType(v, btn) {
     const B = G.bomb;
     if (B.phase !== 'type') return;
+    suivi({ comp: 'coderouge:vocabulaire', ok: v === TYPE[B.tree.op], rep: String(v), att: v === TYPE[B.tree.op] ? null : TYPE[B.tree.op], err: v === TYPE[B.tree.op] ? null : 'pas la dernière opération' });
     if (v === TYPE[B.tree.op]) {
       Snd.good(); btn.classList.add('good');
       toast(`✅ La dernière opération effectuée est une <b>${OPNOM[B.tree.op]}</b> : c’est ${TYPE[B.tree.op]}. Bouclier ouvert !`, true);
@@ -555,6 +566,7 @@
   function answerPhrase(v, btn) {
     const B = G.bomb;
     if (B.phase !== 'phrase') return;
+    suivi({ comp: 'coderouge:traduire', ok: v === tokStr(B.toks), rep: String(v).replace(/<[^>]+>/g, ''), att: v === tokStr(B.toks) ? null : calcTxt(B.toks), extra: { phrase: phrase(B.tree) } });
     if (v === tokStr(B.toks)) {
       Snd.good();
       toast(`✅ ${phrase(B.tree).replace(/^./, (c) => c.toUpperCase())} : la dernière opération est une <b>${OPNOM[B.tree.op]}</b>. Le calcul apparaît, désamorce-le !`, true);

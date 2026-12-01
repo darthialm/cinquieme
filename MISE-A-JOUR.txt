@@ -1,6 +1,50 @@
+MISE À JOUR 2026-12-01.5 : MathClash, classes importées depuis Plickers et sauvegardées en ligne
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  index.html, espace-prof.js, README.md, mathclash/index.html
+
+- ⚙️ Réglages de MathClash → « 📄 Importer des listes Plickers (PDF) » : choisir (ou glisser) le PDF « Roster » de
+  chaque classe téléchargé depuis Plickers. Le nom de la classe et les couples prénom ↔ n° de carte sont lus
+  directement dans le PDF : plus rien à taper. Plusieurs PDF d'un coup = plusieurs classes.
+- Les classes MathClash (listes, ceintures, parties des 4 modes) sont ajoutées à la sauvegarde en ligne chiffrée de
+  l'Espace professeur (prof-5e.json, dépôt privé) : on les retrouve sur tous ses appareils. MathClash se synchronise
+  à l'ouverture, environ toutes les minutes s'il y a du nouveau, et quand on quitte la page.
+- Quand c'est MathClash qui enregistre, les fichiers pour la correction assistée des contrôles déjà en ligne sont
+  conservés (ils ne sont fabriqués que par la page principale).
+
+=========================================================
+
+MISE À JOUR 2026-11-25.1 : cours complets (Angles, Fractions 2, Divisibilité), classeur comme en 6e, fiche « Reconnaître des angles »
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  classeur.html, README.md, script.js,
+  cours-eleve-Angles.pdf, cours-prof-Angles.pdf, cours-eleve-Fractions.pdf, cours-prof-Fractions.pdf,
+  cours-eleve-Divisibilite.pdf, cours-prof-Divisibilite.pdf,
+  les NOUVEAUX fiche-angles-relations.pdf et fiche-angles-relations-corrige.pdf
+
+- « 🔊 Écouter » : la lecture à voix haute des énoncés était déjà coupée dans script.js, mais le site en ligne a
+  encore l'ancien script.js. Déposer script.js la supprime (même chose sur le site de 6e : déposer son script.js).
+- Cours d'Angles, de Fractions (partie 2) et de Divisibilité refaits (4 pages chacun) : plus de texte à trous, tout le
+  cours est écrit ; seules les corrections des méthodes sont des lignes à remplir, les figures sont tracées.
+  Angles : une page de rappels (triangle), puis relations entre deux angles présentées comme en 6e (tableau adjacents,
+  opposés par le sommet, complémentaires, supplémentaires), alternes-internes / correspondants, parallèles
+  (« On sait que… Or… Donc… »). Le triangle déchiré reste sur le site.
+- Classeur : onglet « Séances » avec une carte par cours (comme en 6e) : étapes à cocher (« ✗ pas fait » + ce qui a
+  été fait à la place, repris dans École Directe), Fait / Pas tout fini / Annulé sur la carte, « ＋ Fait aussi »,
+  documents avec « ✓ déjà donné », séances passées cachées, couleur par classe, et « ✏️ Modifier les textes de cette
+  séance » (titre, cours, activité, à préparer, étapes et durées, textes École Directe, devoir).
+- Fiche « Reconnaître des angles » (deux par page, à couper) et son corrigé, dans les documents d'Angles · séance 2.
+- Pas encore recompilés (LaTeX) : exercices, projection et devoirs d'Angles disent encore « Je sais que ».
+
+Après le dépôt : recharger le site et le classeur avec Ctrl + F5.
+
+=========================================================
+
 MISE À JOUR 2026-11-22.1 : jeu « Juniper Green » (chapitre Divisibilité : multiples et diviseurs)
 
-À DÉPOSER : index.html, README.md, jeu-juniper/ (index.html, jeu.js, jeu.css), jeux-img/juniper.svg
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  index.html, README.md, le NOUVEAU dossier jeu-juniper/ (index.html, jeu.js, jeu.css),
+  la NOUVELLE image jeux-img/juniper.svg
 
 - Chapitre Divisibilité : nouvelle page « 🎮 Juniper Green » (aussi dans la salle de jeux). Visible par les élèves
   quand le chapitre Divisibilité est ouvert.
@@ -8,23 +52,37 @@ MISE À JOUR 2026-11-22.1 : jeu « Juniper Green » (chapitre Divisibilité : mu
 - Solo : contre 3 robots (Pousse, Chêne, Séquoia) ou « la plus longue chaîne ». Duel sur tablette coupée en deux
   (Apprenti 3 cœurs / Expert une erreur = perdu), résultat envoyé dans Grist.
 
-Après le dépôt : recharger le site avec Ctrl + F5.
+=========================================================
+
+MISE À JOUR 2026-11-18.7 : MathClash, 4 modes de jeu
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  README.md, mathclash/index.html
+
+- Nouveau choix « Mode de jeu » dans ⚙️ Réglages (ou clic sur le mode affiché en haut de l'écran) :
+  🥋 Ceintures (inchangé) · 👹 Boss de classe (coopératif : la classe tape un boss, il riposte si moins de la moitié
+  a juste) · 🪢 Tir à la corde (Rouges contre Bleus, au pourcentage de bonnes réponses) · ❤️ Survie (3 cœurs,
+  fantômes qui reviennent après 2 bonnes réponses de suite).
+- Chaque mode garde sa partie pour chaque classe ; « ↺ Recommencer la partie » remet à zéro le mode choisi ;
+  « 🔀 Nouvelles équipes » tire au sort les équipes du tir à la corde.
+- La question bonus ⚡ (toutes les 5 questions) est adaptée à chaque mode.
 
 =========================================================
 
-MISE À JOUR 2026-11-21.2 : deux jeux pour la classe (solo + duel sur tablette)
+MISE À JOUR 2026-11-18.6 : MathClash plus lisible et plus fun
 
-À DÉPOSER : index.html, jeux-classes.js, jeux-commun/, jeu-alchimix/, jeu-trigone/, jeux-img/alchimix.svg, jeux-img/trigone.svg
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  README.md, mathclash/index.html
 
-- Alchimix (chapitre Fractions partie 2, page « 🎮 Alchimix ») : remplir le chaudron exactement jusqu'à la marque
-  avec des fioles de fractions ; loupe du dénominateur commun ; siphon, « tout sauf… », entre deux entiers.
-  Duel Fraction Jack. Visible quand le chapitre Fractions (partie 2) sera ouvert.
-- Trigone · cinquième (chapitre Triangles, page « 🎮 Trigone ») : triangle mystère, le pont (inégalité
-  triangulaire), la charpente (180°). Duels : triangle mystère ou course aux triangles.
-- Duel : deux élèves sur la même tablette, moitié gauche / moitié droite, chacun son tour. Prénom + classe ; à la
-  fin, une ligne par élève part dans Grist (code JEU-…, ignorée par le bilan des devoirs). Classes : jeux-classes.js.
-
-Après le dépôt : recharger le site avec Ctrl + F5.
+- Écran : barre du haut sur une seule ligne ; le QR code du téléphone s'ouvre en grand au démarrage (et en cliquant
+  sur « Relier le téléphone »), il se ferme tout seul quand le téléphone est relié.
+- La question s'ajuste à la place libre : elle ne passe plus sous les réponses, même avec la correction affichée.
+- Un seul panneau à droite : 5 ceintures (blanche → noire) au lieu de 7, prénoms en gros ; un prénom s'allume
+  quand sa carte est lue, puis devient vert ou rouge à la révélation, et glisse vers sa nouvelle ceinture.
+- Barrettes : 2 bonnes réponses = ceinture suivante, une erreur = −1 barrette (le classement reste étalé plus longtemps).
+- 🔥 3 justes de suite = 🛡️ bouclier (annule une chute) · ⭐ étoiles en ceinture noire · ⚡ question bonus toutes
+  les 5 questions (+2 barrettes, pas de chute) · 🏆 défi classe si 2 élèves sur 3 ont juste (confettis).
+- Les ceintures déjà enregistrées sont converties automatiquement.
 
 =========================================================
 

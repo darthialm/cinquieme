@@ -28,16 +28,23 @@ Avant de déposer, change le code `prof5e` dans `reglages.js`.
 - « Ce que voient les élèves » : coche les pages vues en classe, puis télécharge `ouverture.js` et dépose-le dans GitHub.
 
 ## Le classeur
-Pour chaque créneau :
-- le déroulé minuté ;
-- **Repère et documents** : boutons qui ouvrent directement la bonne page du cours (élève ou prof), de la fiche d'exercices, des corrigés et de la fiche à projeter ;
-- **École Directe** : le « Contenu de séance » et le « Travail à faire » déjà rédigés, avec un bouton « Copier » pour chacun ;
-- l'activité, les 5 questions Plickers, le devoir à donner (avec la fiche à imprimer et son corrigé).
+Onglet **Séances** (comme le classeur de 6e) : une carte par cours, dans l'ordre, le prochain encadré. Les cours passés sont cachés (bouton « Voir les séances passées »). Chaque carte donne :
+- les étapes en court, minutées (texte complet au survol) ; **« ✗ pas fait »** sur une étape : elle reste barrée à sa place, avec une case pour écrire ce qui a été fait à la place (repris dans le contenu de séance École Directe), et « ↺ Remettre » ;
+- **« ✓ Fait », « Pas tout fini », « Annulé »** directement sur la carte (un 2e clic annule) ; sur un cours fait, **« ＋ Fait aussi »** quand l'étape prévue au cours suivant a été faite aussi : la suite se recalcule ;
+- les **documents** : cours (élève ou prof) à la bonne page, fiche d'exercices, corrigés, fiche à projeter ; « ✓ déjà donné » à côté de ceux distribués à un cours précédent ;
+- **Détail** : déroulé complet, à préparer, activité, 5 questions Plickers, et **« ✏️ Modifier les textes de cette séance »** (titre, cours, activité, à préparer, durée et texte de chaque étape, texte École Directe de chaque étape, devoir). Les textes modifiés sont rangés dans `data.perso` : enregistrés et synchronisés avec les classes, « Revenir au texte d'origine » les efface ;
+- **École Directe** : le « Contenu de séance » et le « Travail à faire » déjà rédigés, avec un bouton « Copier », et le devoir à donner (fiche à imprimer et corrigé).
 
-Après chaque cours, indique « Fait », « Pas tout fini » ou « Annulé » : la suite se recalcule, ainsi que les textes pour École Directe.
+Chaque classe a sa couleur (bleu, rouge, vert, orange, violet, dans l'ordre des classes).
 
 ## Les cours
-Mise en page LaTeX (encadrés, couleurs et polices comme ton modèle). Pas de nom ni de prénom sur les cours. Une petite mention « Séance n » indique où commence chaque séance. Les cours ne renvoient plus à un cahier d'activités : chaque « S'entraîner » donne les numéros de la fiche d'exercices du chapitre. Les sources LaTeX sont dans `Sources_LaTeX.zip`.
+Pas de nom ni de prénom sur les cours. Une petite mention « Séance n » indique où commence chaque séance. Chaque « S'entraîner » donne les numéros de la fiche d'exercices du chapitre.
+
+Depuis le 25/11/2026, les cours d'**Angles**, de **Fractions (partie 2)** et de **Divisibilité** sont des cours complets (plus de texte à trous) : définitions, propriétés et remarques sont écrites en entier ; seules les corrections des méthodes sont des lignes vides que l'élève remplit en classe (figures déjà tracées). Le cours d'Angles commence par une page de **rappels** (angles du triangle, triangles particuliers), puis : relations entre deux angles (même présentation que le cours de 6e), alternes-internes et correspondants, angles et parallèles (« On sait que… Or… Donc… »). L'activité du triangle déchiré reste sur le site. Sources : `sources/cours-Angles.html`, `sources/cours-Fractions.html`, `sources/cours-Divisibilite.html` (même principe que Proportionnalité ci-dessous : version élève telle quelle, version prof avec `?prof`).
+
+Les autres documents (exercices, projection, devoirs) viennent toujours de LaTeX (`sources/latex`). Ils ont été corrigés le 25/11/2026 (« On sait que » au lieu de « Je sais que ») mais les PDF n'ont pas été recompilés : `exercices-Angles.pdf`, `exercices-corriges-Angles.pdf`, `projection-Angles.pdf`, `devoirs-impression.pdf` et `devoirs-corriges.pdf` disent encore « Je sais que ».
+
+Fiche **« Reconnaître des angles »** (adjacents, complémentaires, supplémentaires, alternes-internes, correspondants, avec des pièges) : `fiche-angles-relations.pdf` (deux exemplaires A5 par feuille A4, à couper) et `fiche-angles-relations-corrige.pdf`, sources dans `sources/`. Elle est dans les documents de la séance Angles · séance 2 du classeur.
 
 Exception : le cours de Proportionnalité (5 pages, une page par séance à partir de la séance 3) ne vient plus de LaTeX. Sa source est `sources/cours-Proportionnalite.html` (inutile de déposer ce dossier sur GitHub) : ouverte telle quelle, c'est la version élève ; avec `?prof` à la fin de l'adresse, la version complétée. Pour refaire les PDF : ouvrir chaque version dans Edge ou Chrome, Imprimer, « Enregistrer au format PDF », sans en-têtes ni pieds de page. Si la pagination change, mettre à jour les numéros de page dans `classeur.html` (`PDFP`).
 

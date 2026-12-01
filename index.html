@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=2026-12-01.2">
+  <link rel="stylesheet" href="noel.css?v=2026-11-29.4">
   <link rel="stylesheet" href="chapitres-5e.css?v=2026-11-18.3">
 </head>
 <body>
@@ -18,8 +19,8 @@
   <a href="#/" class="chap-pill" id="chap-pill" hidden></a>
   <nav id="nav" aria-label="Sections du chapitre"></nav>
   <span class="top-links">
+    <span id="suivi-btn"></span>
     <a href="#/jeux" class="prof-link games-link" title="Tous les jeux du site">🎮 Jeux</a>
-    <a href="#/prof" class="prof-link" title="Espace professeur (protégé par un code)">🔒 Espace prof</a>
   </span>
 </header>
 
@@ -32,7 +33,6 @@
     <div class="hero">
       <p class="kicker">Mathématiques · 5<sup>e</sup></p>
       <h1>Quel chapitre veux-tu réviser ?</h1>
-      <p class="lead">Choisis un chapitre : tu y trouveras la fiche de cours, des exercices corrigés qui changent à chaque fois, et un contrôle blanc noté sur 20.</p>
     </div>
     <div class="chapters" id="chapters"></div>
     <p class="small muted">Ta progression est enregistrée uniquement sur cet appareil.
@@ -1074,17 +1074,21 @@
 </main>
 
 <footer class="foot">
-  <p>Révisions 5<sup>e</sup> — site libre, à modifier et partager. · <a href="#/prof">Espace professeur</a></p>
+  <p>Révisions 5<sup>e</sup> — © Mickael Darthial · licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a> · <a href="#/prof">Espace professeur</a></p>
 </footer>
 
 <script src="reglages.js?v=2026-11-17.3"></script>
 <script src="ouverture.js?v=2026-11-17.3"></script>
+<!-- Suivi des élèves (compte avec code personnel) : avant script.js, qui lit la progression -->
+<script src="suivi.js?v=2026-11-29.2"></script>
+<script>Suivi.init({ niveau: '5', prof: '#/prof', keys: ['revisions5e-v2'], merge: { 'revisions5e-v2': Suivi.fusionRevisions } }); Suivi.bouton(document.getElementById('suivi-btn'));</script>
 <script src="script.js?v=2026-12-01.4"></script>
 <script src="chapitres-5e.js?v=2026-11-17.3"></script>
 <script src="espace-prof.js?v=2026-12-01.1"></script>
 <script src="qrcode.js?v=2026-11-17.3"></script>
-<script src="controles-5e.js?v=2026-11-18.3"></script>
-<script src="devoir-5e.js?v=2026-11-17.3"></script>
-<script src="jeux.js?v=2026-11-17.3"></script>
+<script src="controles-5e.js?v=2026-11-26.1"></script>
+<script src="devoir-5e.js?v=2026-11-25.1"></script>
+<script src="jeux.js?v=2026-11-25.2"></script>
+<script src="noel.js?v=2026-11-29.2"></script>
 </body>
 </html>

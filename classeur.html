@@ -134,7 +134,58 @@ table.ov tr.dn td{color:var(--muted)}
 #syncAlert p{margin:0 0 8px}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-@media (max-width:520px){h1{font-size:1.3rem}details.seance>summary{flex-wrap:wrap}}
+/* ---- Cartes de cours, comme le classeur de 6e (25/11/2026) ---- */
+:root[data-cls="0"]{--accent:#1d5fc4;--accent-soft:#dbe7fb;--bg:#e3edfc;--line:#b7cdf1;--surface:#fbfdff}
+:root[data-cls="1"]{--accent:#c4202b;--accent-soft:#fbdcde;--bg:#fce6e7;--line:#f0b9bd;--surface:#fffbfb}
+:root[data-cls="2"]{--accent:#1d7f34;--accent-soft:#d8f1de;--bg:#e3f4e7;--line:#b5dfbf;--surface:#fbfefc}
+:root[data-cls="3"]{--accent:#b35400;--accent-soft:#fde5cc;--bg:#fdeedd;--line:#f2cc9f;--surface:#fffcf8}
+:root[data-cls="4"]{--accent:#7b2cb5;--accent-soft:#eedcfa;--bg:#f3e8fc;--line:#d9bdf0;--surface:#fdfbff}
+@media (prefers-color-scheme: dark){
+ :root:not([data-theme="light"])[data-cls="0"]{--accent:#86b4ff;--accent-soft:#1b2c48;--bg:#0f1829;--line:#2c4270;--surface:#172238}
+ :root:not([data-theme="light"])[data-cls="1"]{--accent:#ff8a92;--accent-soft:#4a1c21;--bg:#1f1012;--line:#6e2d33;--surface:#2a1719}
+ :root:not([data-theme="light"])[data-cls="2"]{--accent:#6fdc8a;--accent-soft:#183a22;--bg:#0e1b12;--line:#2b5a37;--surface:#16261a}
+ :root:not([data-theme="light"])[data-cls="3"]{--accent:#ffad5c;--accent-soft:#47290c;--bg:#1f150a;--line:#6e461c;--surface:#2a1d10}
+ :root:not([data-theme="light"])[data-cls="4"]{--accent:#cc95ff;--accent-soft:#33204a;--bg:#170f22;--line:#4f3470;--surface:#22172f}}
+:root[data-cls] body{border-top:10px solid var(--accent)}
+:root[data-cls] h1{color:var(--accent)}
+:root[data-cls] .panel,:root[data-cls] .cren,:root[data-cls] details.seance{border-left:5px solid var(--accent)}
+.chip .pastille{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.liste{display:flex;flex-direction:column;gap:10px}
+.semaine{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:6px 0 -2px}
+.cren{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.cren.next{border:2px solid var(--accent)}
+.cren.done{opacity:.8}
+.cren>header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cren .seg.st{margin-left:auto}
+.cren .seg.st button{min-height:36px;padding:6px 10px;font-size:.88rem;color:var(--ink)}
+.cren .seg.st button[aria-pressed="true"]{color:var(--accent)}
+.tag.next{color:var(--accent);background:var(--accent-soft)}
+.tag.perso{color:var(--accent)}
+ol.deroule.court li{padding:3px 8px}
+ol.deroule li .omit{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font-size:.75rem;padding:2px 8px;white-space:nowrap}
+ol.deroule li .omit:hover{color:var(--danger);border-color:var(--danger)}
+ol.deroule li .rep{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:0}
+ol.deroule li .rep s{color:var(--muted)}
+ol.deroule li .rep input{flex:1;min-width:12em;font-size:.9rem;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+ol.deroule li.y-x{border-left-color:var(--muted)}
+.cren .docs{align-items:center;margin-top:0}
+.docs .dsec{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 2px 0 6px;white-space:nowrap}
+.docs .deja{display:inline-flex;align-items:center;gap:6px;opacity:.6}
+.docs .deja i{font-style:normal;font-size:.85rem;color:var(--muted);white-space:nowrap}
+details.plus,details.aide{border:1px dashed var(--line);border-radius:12px;padding:6px 10px}
+details.plus>summary,details.aide>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.editbox{border:2px solid var(--accent);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.editbox .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.editbox textarea{min-height:70px}
+.edbloc{display:grid;grid-template-columns:4.5em auto 1fr;gap:6px;align-items:center;margin-bottom:2px}
+.edbloc input[type=text]{padding:6px 10px}
+.edbloc .edtx{grid-column:3}
+.edbloc input.eded{font-size:.88rem;color:var(--muted)}
+.eddur{width:4.5em;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}
+.eddev{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.55;min-height:100px;outline:none}
+.eddev:focus{border-color:var(--accent)}
+.eddev p{margin:0 0 6px}
+@media (max-width:520px){h1{font-size:1.3rem}details.seance>summary{flex-wrap:wrap}.cren .seg.st{margin-left:0}}
 @media print{
   body{background:#fff;color:#000;padding:0}
   .noprint,.tabs,.bar,.backlinks,#manage,.savebox,.status{display:none!important}
@@ -257,30 +308,31 @@ const SEANCES = [
 
   /* ============ ANGLES (1 semaine) ============ */
   { id: 'N6', ch: 'ang', k: 'Angles · séance 1', t: 'Somme des angles, triangles rectangle, équilatéral, isocèle',
-    cours: 'Parties 1 et 2', mat: 'ciseaux, crayons de couleur, rapporteur',
+    cours: 'Rappels (page 1)', mat: 'ciseaux, crayons de couleur, rapporteur',
     prep: 'Imprimer pour chaque élève le cours « Angles » (élève) et la fiche d\'exercices. Une feuille blanche par élève pour l\'activité. Projeter la fiche à projeter, séance 1. Le devoir de cette séance est à donner en fin de journée.',
     act: 'Le triangle déchiré',
     actD: '<p>Chaque élève trace un grand triangle, colorie ses trois angles, <b>déchire</b> les trois coins et les place côte à côte, sommets réunis : ils forment un angle plat. Comparer avec les voisins (triangles aigus, obtus) : c\'est toujours 180°.</p>',
     b: [
       B(10, 'a', 'Activité « Le triangle déchiré »', { ed: 'Activité : le triangle déchiré (les trois angles d\'un triangle forment un angle plat).' }),
-      B(14, 'r', 'Cours partie 1 : la somme des angles vaut 180°, méthode « troisième angle »', { ed: 'Cours : la somme des angles d\'un triangle est égale à 180°.' }),
+      B(14, 'r', 'Rappels : la somme des angles vaut 180°, méthode « troisième angle »', { ed: 'Cours (rappels) : la somme des angles d\'un triangle est égale à 180°.' }),
       B(8, 'e', 'Exercices 1 et 4', { min: 5, ex: ['ang', 1, 4], ed: 'Exercices 1 et 4 de la fiche d\'exercices.' }),
-      B(22, 'r', 'Cours partie 2 : triangles rectangle, équilatéral, isocèle ; méthodes isocèle et nature', { ed: 'Cours : les angles des triangles rectangles, équilatéraux et isocèles.' }),
+      B(22, 'r', 'Rappels : triangles rectangle, équilatéral, isocèle ; méthode « triangle isocèle »', { ed: 'Cours (rappels) : les angles des triangles rectangles, équilatéraux et isocèles.' }),
       B(23, 'e', 'Exercices 2, 3, 5, 6 (et 7 pour aller plus loin)', { min: 10, ex: ['ang', 2, 7], ed: 'Exercices 2, 3, 5 et 6 de la fiche d\'exercices (le 7 pour aller plus loin).' }),
       B(8, 'q', 'Plickers (fin) : angles d\'un triangle', { ed: 'Questions-bilan sur les angles d\'un triangle.' }),
     ] },
   { id: 'N7', ch: 'ang', k: 'Angles · séance 2', t: 'Angles alternes-internes, correspondants et parallélisme',
-    cours: 'Parties 3 et 4', mat: 'règle, équerre, rapporteur',
-    prep: 'Projeter la fiche à projeter, séance 2 (figures des angles, modèle de rédaction).',
+    cours: 'Parties 1 à 3', mat: 'règle, équerre, rapporteur',
+    prep: 'Imprimer la fiche « Reconnaître des angles » (deux par feuille A4, à couper), une par élève. Projeter la fiche à projeter, séance 2 (figures des angles, modèle de rédaction).',
     act: 'Les bandes parallèles',
+    liens: [['🖨️ Fiche « Reconnaître des angles » (2 par page)', 'fiche-angles-relations.pdf'], ['✅ Corrigé « Reconnaître des angles »', 'fiche-angles-relations-corrige.pdf', 1]],
     actD: '<p>Chaque élève trace deux droites parallèles (règle et équerre) coupées par une sécante, numérote les 8 angles comme sur la figure projetée et les <b>mesure</b>. Conjecture de la classe : 1 = 3 = 5 = 7 et 2 = 4 = 6 = 8. On recommence avec deux droites non parallèles : ce n\'est plus vrai.</p>',
     b: [
       B(8, 'q', 'Plickers (début) : 180° et triangles particuliers', { ed: 'Questions de rappel sur les angles d\'un triangle.' }),
       B(6, 'r', 'Correction du devoir « Angles et triangles »', { ed: 'Correction du travail à la maison.' }),
       B(12, 'a', 'Activité « Les bandes parallèles » : mesurer 8 angles, conjecture', { ed: 'Activité : mesurer les angles formés par deux parallèles et une sécante.' }),
-      B(16, 'r', 'Cours partie 3 : vocabulaire, angles alternes-internes et correspondants', { ed: 'Cours : angles opposés par le sommet, angles alternes-internes et correspondants.' }),
-      B(18, 'r', 'Cours partie 4 : propriétés de parallélisme, rédiger une démonstration', { ed: 'Cours : angles et droites parallèles ; rédiger une démonstration (Je sais que… Or… Donc…).' }),
-      B(25, 'e', 'Exercices 8 à 13 (le 14 en défi)', { min: 12, ex: ['ang', 8, 14], ed: 'Exercices 8 à 13 de la fiche d\'exercices (14 : défi).' }),
+      B(16, 'r', 'Cours parties 1 et 2 : relations entre deux angles (adjacents, opposés par le sommet, complémentaires, supplémentaires), angles alternes-internes et correspondants', { ed: 'Cours : angles adjacents, opposés par le sommet, complémentaires, supplémentaires ; angles alternes-internes et correspondants.' }),
+      B(18, 'r', 'Cours partie 3 : propriétés de parallélisme, rédiger une démonstration', { ed: 'Cours : angles et droites parallèles ; rédiger une démonstration (On sait que… Or… Donc…).' }),
+      B(25, 'e', 'Fiche « Reconnaître des angles », puis exercices 8 à 13 (le 14 en défi)', { min: 12, ex: ['ang', 8, 14], ed: 'Fiche « Reconnaître des angles » (adjacents, complémentaires, supplémentaires, alternes-internes, correspondants) ; exercices 8 à 13 de la fiche d\'exercices (14 : défi).' }),
     ] },
 
   /* ============ FRACTIONS 2 (1,5 semaine) ============ */
@@ -487,7 +539,7 @@ const DEV = {
   N2: { fiche: 'Le plan de ma chambre', n: 1, h: '<p>Coller dans le cahier la fiche « Le plan de ma chambre ».</p><p>Mesurer en centimètres la longueur et la largeur de sa chambre et de trois meubles (lit, bureau, armoire…), ainsi que la largeur de la porte et de la fenêtre. Compléter le tableau de la fiche et faire le croquis de la chambre vue du dessus.</p><p>Ces mesures servent en classe pour tracer le plan de la chambre à l\'échelle.</p><p>Sur le site, revoir l\'animation « Le puzzle agrandi » et faire la troisième partie : le côté de 6 cm devient 7 cm.</p>', site: [['proportionnalite', 'tableaux']] },
   N4: { fiche: 'Proportionnalité : l\'essentiel', n: 2, revise: true, h: '<p>Coller dans le cahier la fiche « Proportionnalité : l\'essentiel » et l\'apprendre : l\'évaluation de proportionnalité a lieu à la prochaine séance.</p><p>Faire dans le cahier les exercices 1 à 4 de la fiche.</p>', site: [['proportionnalite', 'problemes'], ['proportionnalite', 'pourcentages'], ['proportionnalite', 'echelles']] },
   N6: { fiche: 'Angles et triangles', n: 3, h: '<p>Coller dans le cahier la fiche « Angles et triangles » et apprendre les propriétés.</p><p>Faire dans le cahier les exercices 1 à 4 de la fiche, en écrivant chaque calcul.</p>', site: [['angles', 'triangles']] },
-  N8: { fiche: 'Angles : l\'essentiel', n: 4, revise: true, h: '<p>Coller dans le cahier la fiche « Angles : l\'essentiel » et l\'apprendre : l\'évaluation d\'angles a lieu à la prochaine séance.</p><p>Faire dans le cahier les exercices 1 à 3 de la fiche (rédiger avec « Je sais que… Or… Donc… »).</p>', site: [['angles', 'triangles'], ['angles', 'parallelisme']] },
+  N8: { fiche: 'Angles : l\'essentiel', n: 4, revise: true, h: '<p>Coller dans le cahier la fiche « Angles : l\'essentiel » et l\'apprendre : l\'évaluation d\'angles a lieu à la prochaine séance.</p><p>Faire dans le cahier les exercices 1 à 3 de la fiche (rédiger avec « On sait que… Or… Donc… »).</p>', site: [['angles', 'triangles'], ['angles', 'parallelisme']] },
   N11: { fiche: 'Fractions : l\'essentiel', n: 5, revise: true, h: '<p>Coller dans le cahier la fiche « Fractions : l\'essentiel » et l\'apprendre : l\'évaluation de fractions a lieu à la prochaine séance.</p><p>Faire dans le cahier les exercices 1 à 4 de la fiche.</p>', site: [['fractions2', 'denominateur'], ['fractions2', 'comparer'], ['fractions2', 'addsub']] },
   N13: { fiche: 'Division, multiples et diviseurs', n: 6, h: '<p>Coller dans le cahier la fiche « Division, multiples et diviseurs » et l\'apprendre.</p><p>Faire dans le cahier les exercices 1 à 4 de la fiche.</p>', site: [['divisibilite', 'division'], ['divisibilite', 'multiples']] },
   N15: { fiche: '', h: '<p>Pas de travail à rendre : bonnes vacances !</p><p>Facultatif : refaire sur le site Révisions 5e les exercices des chapitres où l\'évaluation a été difficile (page « Mes erreurs »).</p>', site: [] },
@@ -555,16 +607,20 @@ function simuler(cr, us, dur, etat) {
   for (const c of cr) {
     let rem = c.cap, t = 0;
     const pieces = [];
+    /* « Fait aussi » : le cours est allé jusqu'à l'étape c.upto incluse, quel que soit le temps prévu */
+    const stop = c.upto ? us.findIndex((u, j) => j >= k && u.sid + ':' + u.i === c.upto) : -1;
+    if (stop >= 0) rem = 1e9;
     while (rem > 0 && k < us.length) {
       const u = us[k], left = dur[k] - used;
       if (left <= 0) { k++; used = 0; continue; }
       if (u.y !== 'e' && left > rem) break;
       const take = Math.min(left, rem);
-      pieces.push({ sid: u.sid, i: u.i, t0: t, m: take, y: u.y, suite: used > 0, coupe: take < left });
+      pieces.push({ sid: u.sid, i: u.i, t0: t, m: take, y: u.y, suite: used > 0, coupe: take < left, ...(u.rep != null ? { rep: u.rep } : {}) });
       t += take; rem -= take; used += take;
       if (used >= dur[k]) { k++; used = 0; }
+      if (stop >= 0 && k > stop) { rem = 0; break; }
     }
-    if (rem > 0 && k < us.length) {
+    if (stop < 0 && rem > 0 && k < us.length) {
       // rend le temps libre aux blocs souples raccourcis de ce créneau
       for (let a = pieces.length - 1; a >= 0 && rem > 0; a--) {
         const pv = pieces[a];
@@ -603,7 +659,10 @@ function lastUnitIndex(us) { const r = {}; us.forEach((u, k) => { r[u.sid] = k; 
 
 /** plan complet d'une classe : créneaux déjà passés figés (fait / pas tout fini / annulé), créneaux à venir planifiés */
 function planClasse(c) {
-  const cr = creneaux(c.edt), us = unites(), st = c.cren || {};
+  /* « ✗ pas fait » : l'étape garde sa place et son temps, le professeur écrit ce qui a été fait à la place
+     (c.omit["N7:3"] = texte) */
+  const cr = creneaux(c.edt), om = c.omit || {}, st = c.cren || {};
+  const us = unites().map((u) => { const v = om[u.sid + ':' + u.i]; return v === undefined ? u : { ...u, y: 'x', min: u.m, rep: typeof v === 'string' ? v : '' }; });
   let L = -1;
   cr.forEach((x, i) => { if (st[x.id] && st[x.id].st) L = i; });
   const out = [];
@@ -611,7 +670,7 @@ function planClasse(c) {
   const capOf = (x) => { const s = st[x.id] || {}; if (s.st === 'annule') return 0; if (s.st === 'partiel') return Math.max(0, x.d - (+s.reste || 0)); return x.d; };
   for (let i = 0; i < cr.length; i++) {
     if (i <= L) {
-      const rest = cr.slice(i).map((x, j) => ({ ...x, cap: j === 0 ? capOf(x) : x.d }));
+      const rest = cr.slice(i).map((x, j) => ({ ...x, cap: j === 0 ? capOf(x) : x.d, upto: j === 0 ? (st[x.id] || {}).upto || '' : '' }));
       const p = planifier(rest, us, cur);
       out.push({ ...cr[i], cap: rest[0].cap, ...p.res[0], st: (st[cr[i].id] || {}).st || 'fait', reste: (st[cr[i].id] || {}).reste || 0, fige: true });
       cur = p.res[0].fin;
@@ -681,7 +740,7 @@ const SITE_URL = 'https://darthialm.github.io/cinquieme/';
 /* ---------- Documents PDF (à la racine du site) ---------- */
 const DOCN = { prop: 'Proportionnalite', ang: 'Angles', fr: 'Fractions', div: 'Divisibilite' };
 const CHED = { prop: 'Proportionnalité', ang: 'Angles', fr: 'Fractions (partie 2)', div: 'Divisibilité' };
-const PDFP = {"cours": {"Proportionnalite": {"eleve": {"seance:N1": 1, "seance:N2": 2, "seance:N3": 3, "seance:N4": 4, "seance:N5": 5}, "prof": {"seance:N1": 1, "seance:N2": 2, "seance:N3": 3, "seance:N4": 4, "seance:N5": 5}}, "Angles": {"eleve": {"seance:N6": 1, "seance:N7": 3}, "prof": {"seance:N6": 1, "seance:N7": 3}}, "Fractions": {"eleve": {"seance:N8": 1, "seance:N9": 3, "seance:N10": 4}, "prof": {"seance:N8": 1, "seance:N9": 3, "seance:N10": 3}}, "Divisibilite": {"eleve": {"seance:N11": 1, "seance:N12": 2, "seance:N13": 3, "seance:N14": 4}, "prof": {"seance:N11": 1, "seance:N12": 2, "seance:N13": 2, "seance:N14": 4}}}, "exo": {"Proportionnalite": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 2, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 3, "exo:15": 3, "exo:16": 3, "exo:17": 3, "exo:18": 4, "exo:19": 4, "exo:20": 4, "exo:21": 4, "exo:22": 4, "exo:23": 4}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 2, "exo:5": 2, "exo:6": 3, "exo:7": 3, "exo:8": 3, "exo:9": 3, "exo:10": 4, "exo:11": 4, "exo:12": 4, "exo:13": 4, "exo:14": 5, "exo:15": 5, "exo:16": 5, "exo:17": 5, "exo:18": 6, "exo:19": 6, "exo:20": 6, "exo:21": 7, "exo:22": 7, "exo:23": 7}}, "Angles": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 3, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 4, "exo:14": 4}}, "Fractions": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 2, "exo:15": 2, "exo:16": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 3, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 4, "exo:15": 4, "exo:16": 4}}, "Divisibilite": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 2, "exo:15": 2, "exo:16": 3, "exo:17": 3, "exo:18": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 2, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 4, "exo:15": 4, "exo:16": 4, "exo:17": 4, "exo:18": 4}}}, "proj": {"Proportionnalite": {"seance:N1": 2, "seance:N2": 8, "seance:N3": 11, "seance:N4": 15, "seance:N5": 20}, "Angles": {"seance:N6": 2, "seance:N7": 7, "seance:N9": 12}, "Fractions": {"seance:N8": 2, "seance:N9": 7, "seance:N10": 10}, "Divisibilite": {"seance:N11": 2, "seance:N12": 6, "seance:N13": 9, "seance:N14": 14, "seance:N15": 20}}};
+const PDFP = {"cours": {"Proportionnalite": {"eleve": {"seance:N1": 1, "seance:N2": 2, "seance:N3": 3, "seance:N4": 4, "seance:N5": 5}, "prof": {"seance:N1": 1, "seance:N2": 2, "seance:N3": 3, "seance:N4": 4, "seance:N5": 5}}, "Angles": {"eleve": {"seance:N6": 1, "seance:N7": 2}, "prof": {"seance:N6": 1, "seance:N7": 2}}, "Fractions": {"eleve": {"seance:N8": 1, "seance:N9": 2, "seance:N10": 3}, "prof": {"seance:N8": 1, "seance:N9": 2, "seance:N10": 3}}, "Divisibilite": {"eleve": {"seance:N11": 1, "seance:N12": 2, "seance:N13": 2, "seance:N14": 3}, "prof": {"seance:N11": 1, "seance:N12": 2, "seance:N13": 2, "seance:N14": 3}}}, "exo": {"Proportionnalite": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 2, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 3, "exo:15": 3, "exo:16": 3, "exo:17": 3, "exo:18": 4, "exo:19": 4, "exo:20": 4, "exo:21": 4, "exo:22": 4, "exo:23": 4}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 2, "exo:5": 2, "exo:6": 3, "exo:7": 3, "exo:8": 3, "exo:9": 3, "exo:10": 4, "exo:11": 4, "exo:12": 4, "exo:13": 4, "exo:14": 5, "exo:15": 5, "exo:16": 5, "exo:17": 5, "exo:18": 6, "exo:19": 6, "exo:20": 6, "exo:21": 7, "exo:22": 7, "exo:23": 7}}, "Angles": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 3, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 4, "exo:14": 4}}, "Fractions": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 2, "exo:15": 2, "exo:16": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 3, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 4, "exo:15": 4, "exo:16": 4}}, "Divisibilite": {"eleve": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 1, "exo:6": 1, "exo:7": 1, "exo:8": 2, "exo:9": 2, "exo:10": 2, "exo:11": 2, "exo:12": 2, "exo:13": 2, "exo:14": 2, "exo:15": 2, "exo:16": 3, "exo:17": 3, "exo:18": 3}, "prof": {"exo:1": 1, "exo:2": 1, "exo:3": 1, "exo:4": 1, "exo:5": 2, "exo:6": 2, "exo:7": 2, "exo:8": 2, "exo:9": 2, "exo:10": 3, "exo:11": 3, "exo:12": 3, "exo:13": 3, "exo:14": 4, "exo:15": 4, "exo:16": 4, "exo:17": 4, "exo:18": 4}}}, "proj": {"Proportionnalite": {"seance:N1": 2, "seance:N2": 8, "seance:N3": 11, "seance:N4": 15, "seance:N5": 20}, "Angles": {"seance:N6": 2, "seance:N7": 7, "seance:N9": 12}, "Fractions": {"seance:N8": 2, "seance:N9": 7, "seance:N10": 10}, "Divisibilite": {"seance:N11": 2, "seance:N12": 6, "seance:N13": 9, "seance:N14": 14, "seance:N15": 20}}};
 const pdfHref = (file, page) => file + (page ? '#page=' + page : '');
 /** liens utiles pour une séance : [libellé, adresse, prof ?] */
 function docLinks(sid) {
@@ -700,7 +759,7 @@ function docLinks(sid) {
     L.push([`✅ Corrigés (${lab})`, pdfHref(`exercices-corriges-${en}.pdf`, ep.prof['exo:' + e[1]]), 1]);
   });
   Object.keys(PDFP.proj).forEach((pn) => { const pg = PDFP.proj[pn]['seance:' + sid]; if (pg) L.push([`🖥️ Projeter (${pn === n ? 'séance' : pn.replace('Proportionnalite', 'Proportionnalité').replace('Divisibilite', 'Divisibilité')})`, pdfHref(`projection-${pn}.pdf`, pg), 1]); });
-  (s.liens || []).forEach((l) => L.push([l[0], l[1], 0]));
+  (s.liens || []).forEach((l) => L.push([l[0], l[1], l[2] ? 1 : 0]));
   const seen = new Set();
   return L.filter((l) => !seen.has(l[1]) && seen.add(l[1]));
 }
@@ -712,7 +771,7 @@ function docLinks(sid) {
    ========================================================= */
 const STORE_KEY = 'revisions5e-classeur';
 const UI_KEY = 'revisions5e-classeur-ui';
-let data = { classes: [], periode: null };
+let data = { classes: [], periode: null, perso: {} };
 let ui = { cls: null, tab: 'creneaux', openC: null, manage: false, confirmDel: false };
 try { Object.assign(ui, JSON.parse(localStorage.getItem(UI_KEY) || '{}')); ui.manage = false; ui.confirmDel = false; } catch (e) { /* rien */ }
 let timer = null;
@@ -722,14 +781,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const uid = () => Math.random().toString(36).slice(2, 10);
 const siteBase = () => new URL('./', location.href).href;
 const fmtLong = (s) => fmtJ(s, { weekday: 'long', day: 'numeric', month: 'long' });
-function saveUi() { try { localStorage.setItem(UI_KEY, JSON.stringify({ cls: ui.cls, tab: ui.tab, openC: ui.openC })); } catch (e) { /* rien */ } }
+function saveUi() { try { localStorage.setItem(UI_KEY, JSON.stringify({ cls: ui.cls, tab: ui.tab, openC: ui.openC, passes: !!ui.passes })); } catch (e) { /* rien */ } }
 function setStatus(t) { $('#status').textContent = t; }
 function cur() { return data.classes.find((c) => c.id === ui.cls) || data.classes[0] || null; }
 
 function norm(d) {
-  if (!d || !Array.isArray(d.classes)) return { classes: [], periode: null };
+  if (!d || !Array.isArray(d.classes)) return { classes: [], periode: null, perso: {} };
+  if (!d.perso || typeof d.perso !== 'object') d.perso = {};
   d.classes.forEach((c) => {
-    c.cren = c.cren || {}; if (!c.edt) c.edt = EDT_DEF();
+    c.cren = c.cren || {}; c.omit = c.omit || {}; if (!c.edt) c.edt = EDT_DEF();
     if (!c.v85) { (c.edt.hebdo || []).forEach((h) => { if (+h.d === 90) h.d = 85; }); if (c.edt.extra && +c.edt.extra.d === 90) c.edt.extra.d = 85; c.v85 = true; }
   });
   if (d.periode && d.periode.debut && d.periode.fin) d.periode.feries = d.periode.feries || [];
@@ -737,6 +797,7 @@ function norm(d) {
   return d;
 }
 function applyPeriode() {
+  if (typeof applyPerso === 'function') applyPerso();
   PERIODE = data.periode ? { debut: data.periode.debut, fin: data.periode.fin, feries: [...data.periode.feries] } : { ...PERIODE_DEF, feries: [...PERIODE_DEF.feries] };
 }
 
@@ -849,17 +910,18 @@ function devoirPlain(html) { const t = document.createElement('div'); t.innerHTM
 /* ---------- École Directe : textes à copier ---------- */
 const exTxt = (e) => (e[1] === e[2] ? `Exercice ${e[1]} de la fiche d'exercices.` : `Exercices ${e[1]} ${e[2] === e[1] + 1 ? 'et' : 'à'} ${e[2]} de la fiche d'exercices.`);
 function edContenu(x) {
-  const parts = x.pieces.filter((p) => !p.marge && p.y !== 'q');
+  const parts = x.pieces.filter((p) => !p.marge && p.y !== 'q' && !(p.rep != null && !p.rep.trim()));
   const lines = []; let cch = null;
   parts.forEach((p) => {
     const s = SEANCES.find((q) => q.id === p.sid), b = s.b[p.i], head = b.edch || CHED[b.ch || s.ch];
     if (head !== cch) { if (lines.length) lines.push(''); lines.push(head); cch = head; }
+    if (p.rep != null) { const t = p.rep.trim().replace(/([^.!?])$/, '$1.'); if (!lines.includes('- ' + t)) lines.push('- ' + t); return; }
     let t = b.ed || (b.ex ? exTxt(b.ex) : b.t);
     if (p.coupe) t = t.replace(/\.$/, '') + ' (commencé, suite à la prochaine séance).';
     else if (p.suite) t = t.replace(/\.$/, '') + ' (suite et fin).';
     if (!lines.includes('- ' + t)) lines.push('- ' + t);
   });
-  parts.forEach((p) => { const b = SEANCES.find((q) => q.id === p.sid).b[p.i]; if (b.lien && !p.suite) { const t = '- ' + b.lien[0] + ' : ' + b.lien[1]; if (!lines.includes(t)) lines.push(t); } });
+  parts.forEach((p) => { if (p.rep != null) return; const b = SEANCES.find((q) => q.id === p.sid).b[p.i]; if (b.lien && !p.suite) { const t = '- ' + b.lien[0] + ' : ' + b.lien[1]; if (!lines.includes(t)) lines.push(t); } });
   return lines.join('\n');
 }
 function devPlainLines(sid) { const t = document.createElement('div'); t.innerHTML = DEV[sid].h; return [...t.querySelectorAll('p')].map((p) => p.textContent.trim()); }
@@ -902,66 +964,197 @@ function apporter(P, i) {
   return items.length ? `<p><b>Pour le ${esc(fmtLong(nx.date))}, apporter : ${esc(items.join(', '))}.</b></p>` : '';
 }
 
+/* ---------- Cartes de cours (comme le classeur de 6e, 25/11/2026) ----------
+   Une carte par créneau : les étapes en court (« ✗ pas fait » pour une étape), Fait / Pas tout fini / Annulé,
+   les documents (« ✓ déjà donné » pour ceux distribués à un cours précédent), puis « Détail » et « École Directe ». */
+function court(t) {
+  let s = String(t).replace(/\s*\([^)]*\)/g, '').split(/ ; /)[0].trim();
+  if (s.length > 90) s = s.slice(0, 88).replace(/[\s,;:]+\S*$/, '') + '…';
+  return s;
+}
+const blocOf = (p) => SEANCES.find((q) => q.id === p.sid).b[p.i];
+const omitBtn = (p) => `<button class="omit" data-omit="${p.sid}:${p.i}" title="Pas fait : l'étape garde sa place, tu écris ce que tu as fait à la place">✗ pas fait</button>`;
+function repLi(p, t) {
+  const k = p.sid + ':' + p.i, b = blocOf(p);
+  return `<li class="y-x" title="${esc(b.t)}"><span class="tps">${t}</span><span class="rep"><s>${esc(court(b.t))}</s>
+    <input type="text" data-rep="${k}" value="${esc(p.rep)}" placeholder="À la place, j'ai fait… (facultatif)" aria-label="Ce qui a été fait à la place"></span>
+    <button class="omit" data-unomit="${k}" title="Remettre l'étape prévue">↺ Remettre</button></li>`;
+}
+function statutSeg(x) {
+  return `<div class="seg st" role="group" aria-label="Ce cours">${[['fait', '✓ Fait'], ['partiel', 'Pas tout fini'], ['annule', 'Annulé']].map(([k, l]) => `<button data-cst="${(x.st || '') === k ? '' : k}" data-c="${x.id}" aria-pressed="${(x.st || '') === k}">${l}</button>`).join('')}</div>`;
+}
+/** documents des séances du créneau ; « déjà donné » : cours élève ou fiche d'exercices d'un chapitre déjà commencé avant */
+function docsCarte(P, i, sids) {
+  const avant = new Set(P.cr.slice(0, i).flatMap((z) => z.pieces.filter((p) => !p.marge).map((p) => DOCN[SEANCES.find((q) => q.id === p.sid).ch])));
+  const all = [], seen = new Set();
+  sids.forEach((sid) => docLinks(sid).forEach((l) => { if (!seen.has(l[1])) { seen.add(l[1]); all.push(l); } }));
+  const fic = (h) => (/^(cours-eleve|exercices)-([A-Za-z]+)\.pdf/.exec(h) || [])[2];
+  const btn = ([l, h, p]) => { const a = `<a class="btn mini${p ? ' prof' : ''}" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)}</a>`; return !p && fic(h) && avant.has(fic(h)) ? `<span class="deja">${a}<i>✓ déjà donné</i></span>` : a; };
+  const el = all.filter((l) => !l[2]), pr = all.filter((l) => l[2]);
+  return (el.length ? '<span class="dsec">Élèves</span>' + el.map(btn).join('') : '') + (pr.length ? '<span class="dsec">Pour toi / à projeter</span>' + pr.map(btn).join('') : '');
+}
+function faitAussiHtml(c, P, i) {
+  const x = P.cr[i]; if (x.st !== 'fait') return '';
+  const upto = (c.cren[x.id] || {}).upto;
+  const n = P.cr.slice(i + 1).find((z) => z.cap > 0 && z.pieces.some((p) => !p.marge));
+  const p = n && n.pieces.find((q) => !q.marge && q.rep == null);
+  const add = p ? `<button class="btn small" data-plus="${x.id}" data-upto="${p.sid}:${p.i}" title="Étape prévue au cours suivant, faite aussi dans ce cours">＋ Fait aussi : ${esc(court(blocOf(p).t))}</button>` : '';
+  const undo = upto ? `<button class="btn small" data-plus="${x.id}" data-upto="">↺ Annuler « fait aussi »</button>` : '';
+  return add || undo ? `<div class="row">${add}${undo}</div>` : '';
+}
+function carteCreneau(c, P, i, nx, D) {
+  const x = P.cr[i], tous = x.pieces.filter((p) => !p.marge), pcs = tous.filter((p) => p.rep == null);
+  const sids = [...new Set(tous.map((p) => p.sid))];
+  const evals = pcs.filter((p) => p.y === 'v'), quiz = pcs.filter((p) => p.y === 'q');
+  const gives = SEANCES.filter((s) => DEV[s.id] && D[s.id] && D[s.id].give === i);
+  const stLab = { fait: 'Fait', partiel: 'Pas tout fini', annule: 'Annulé' }[x.st];
+  const tags = [x === nx ? '<span class="tag next">Prochain cours</span>' : '',
+    x.extra ? '<span class="tag extra">Créneau en plus</span>' : '',
+    ...evals.map(() => '<span class="tag eval">Évaluation</span>'),
+    ...quiz.map((p) => `<span class="tag plk">Plickers ${QUIZ[p.sid].quand}</span>`),
+    gives.length ? '<span class="tag dev">Devoir à donner</span>' : ''].join('');
+  const etapes = x.cap === 0 ? '<p class="hint">Cours annulé : le contenu passe au cours suivant.</p>'
+    : `<ol class="deroule court">${x.pieces.map((p) => {
+      const t = `${p.t0}–${p.t0 + p.m}`;
+      if (p.marge) return `<li><span class="tps">${t}</span><span>Temps libre : exercices « pour aller plus loin » ou rattrapage</span></li>`;
+      if (p.rep != null) return repLi(p, t);
+      const b = blocOf(p);
+      const txt = p.y === 'q' ? `Plickers (${QUIZ[p.sid].quand}) : ${b.t.replace(/^Plickers(\s*\([^)]*\))?\s*:\s*/, '')}` : b.t;
+      return `<li class="y-${p.y}" title="${esc(txt)}"><span class="tps">${t}</span><span>${esc(court(txt))}${p.suite ? ' (suite)' : ''}${p.coupe ? ' (à finir au cours suivant)' : ''}</span>${omitBtn(p)}</li>`;
+    }).join('')}
+      ${x.st === 'partiel' && x.reste ? `<li><span class="tps">${x.d - x.reste}–${x.d}</span><span class="hint">Non fait : reporté au cours suivant</span></li>` : ''}</ol>`;
+  const docs = sids.length ? `<div class="docs">${docsCarte(P, i, sids)}</div>` : '';
+  const acts = sids.map((sid) => SEANCES.find((s) => s.id === sid)).filter((s) => s.act && pcs.some((p) => p.sid === s.id && p.y === 'a'));
+  const detail = sids.length ? `<details class="plus" data-det="${x.id}"${ui.det === x.id ? ' open' : ''}><summary>Détail</summary><div class="sbody" style="padding:8px 0 0">
+      <ol class="deroule">${pcs.map((p) => { const b = blocOf(p); return `<li class="y-${p.y}"><span class="tps">${p.t0}–${p.t0 + p.m}</span><span><span class="lib">${esc(labPiece(p.sid, p.i))}</span> ${esc(b.t)}</span></li>`; }).join('')}</ol>
+      ${sids.map((sid) => { const s = SEANCES.find((q) => q.id === sid);
+        return `<div class="box"><div><b>${esc(s.k)}</b>${estPerso(s.id) ? ' <span class="tag perso">Modifiée</span>' : ''}</div>
+          <div class="hint">${esc(s.t)} · cours : ${esc(s.cours)}</div>
+          <div><b>À préparer :</b> <span class="hint">${esc(s.prep)}</span></div>
+          <div><button class="btn small" data-edit="${s.id}" data-editc="${x.id}">✏️ Modifier les textes de cette séance</button></div></div>`; }).join('')}
+      ${acts.map((s) => `<div class="box"><h3>Activité · ${esc(s.act)}</h3><div class="act">${s.actD || ''}</div></div>`).join('')}
+      ${quiz.map((p) => `<div class="box"><h3>Plickers · ${esc(QUIZ[p.sid].titre)} <span class="tag plk">${QUIZ[p.sid].quand} de séance</span></h3>
+        <details class="inner"><summary>Voir les 5 questions</summary>${quizHtml(p.sid)}</details></div>`).join('')}
+    </div></details>` : '';
+  const ed = x.cap > 0 && sids.length ? `<details class="plus" data-edd="${x.id}"${ui.edd === x.id ? ' open' : ''}><summary>École Directe : contenu${gives.length ? ' et devoirs' : ''}</summary>
+      ${edBox(x, P, i, gives, D)}
+      ${gives.length ? `<div class="box"><h3>Devoir à donner en fin de cours</h3>
+        <div class="devoir" id="devc-${x.id}">${gives.map((s) => devoirHtml(s.id, P, D[s.id], false)).join('')}${siteLinks(gives.map((s) => s.id))}${apporter(P, i)}</div>
+        <div class="row">${gives.filter((s) => DEV[s.id].fiche).map((s) => devDocs(s.id)).join('')}</div></div>` : (apporter(P, i) ? `<div class="box"><h3>Pas de devoir ce jour-là</h3><div class="devoir">${apporter(P, i)}</div><p class="hint">Les devoirs sont donnés le jeudi, à rendre la semaine suivante.</p></div>` : '')}
+    </details>` : '';
+  return `<article class="cren${x.st ? ' done' : ''}${x === nx ? ' next' : ''}" id="cr-${x.id}">
+    <header><span class="sid">${esc(fmtJ(x.date))}</span><span class="stitle">${esc(resumeCreneau(x))}<small>${esc(JOURS[x.j])} · ${fmtD(x.d)}${stLab ? ' · ' + stLab : ''}</small></span>${tags}${statutSeg(x)}</header>
+    ${x.st === 'partiel' ? `<div class="row"><label for="reste-${x.id}">Temps qui n'a pas pu être fait</label>
+      <select id="reste-${x.id}" data-reste="${x.id}">${[10, 15, 20, 30, 40, 45, 60, 85].filter((m) => m <= x.d).map((m) => `<option value="${m}" ${+x.reste === m ? 'selected' : ''}>${fmtD(m)}</option>`).join('')}</select>
+      <span class="hint">Ce qui n'a pas été fait passe au cours suivant.</span></div>` : ''}
+    ${ui.edit && ui.editC === x.id && sids.includes(ui.edit) ? editBox(SEANCES.find((s) => s.id === ui.edit)) : ''}
+    ${etapes}${faitAussiHtml(c, P, i)}${docs}${detail}${ed}</article>`;
+}
+/* Les cours dans l'ordre ; les cours passés (Fait, Pas tout fini, Annulé) seulement sur demande */
 function renderCreneaux(c) {
-  const P = plan(c), D = devoirsPlan(P);
-  const nfait = P.cr.filter((x) => x.st).length, nx = prochainCreneau(P);
-  let h = `<div class="panel"><div class="progress"><h2>${nfait} créneau${nfait > 1 ? 'x' : ''} passé${nfait > 1 ? 's' : ''} sur ${P.cr.length}</h2>
-    <div class="meter" role="img" aria-label="${nfait} sur ${P.cr.length}"><i style="width:${Math.round(nfait / Math.max(1, P.cr.length) * 100)}%"></i></div></div>
-    ${nx ? `<p class="now">Prochain créneau : <b>${esc(fmtLong(nx.date))}</b> (${fmtD(nx.d)}) · ${esc(resumeCreneau(nx))}</p>` : '<p class="now">Tous les créneaux de la période sont passés.</p>'}
-    <p class="hint">Après chaque cours, indique « Fait », « Pas tout fini » ou « Annulé » : la suite se recalcule. Une évaluation n'est jamais coupée.${coupe(P) ? ` Pour tout faire tenir, les temps d'exercices sont raccourcis de ${fmtD(coupe(P))} au total.` : ''}</p>
+  const P = plan(c), D = devoirsPlan(P), nx = prochainCreneau(P);
+  const npass = P.cr.filter((x) => x.st).length;
+  let h = `<div class="panel"><div class="progress"><h2>${npass} cours passé${npass > 1 ? 's' : ''} sur ${P.cr.length}</h2>
+    <div class="meter" role="img" aria-label="${npass} sur ${P.cr.length}"><i style="width:${Math.round(npass / Math.max(1, P.cr.length) * 100)}%"></i></div></div>
+    ${nx ? '' : '<p class="now">Tous les cours de la période sont passés.</p>'}
     ${P.manque.length ? `<p class="warn">Ne tient plus avant les vacances : ${esc([...new Set(P.manque.map((u) => u.g))].join(', '))}. Raccourcis une activité, ajoute un créneau ou décale la fin de période.</p>` : ''}
-  </div>`;
+    <div class="row">${npass ? `<button class="btn small" data-passes="1" aria-pressed="${!!ui.passes}">${ui.passes ? 'Masquer' : 'Voir'} les séances passées (${npass})</button>` : ''}
+    <details class="aide"><summary>Comment ça marche</summary><p class="hint">Après chaque cours, touche « Fait », « Pas tout fini » ou « Annulé » sur sa carte : il passe dans les séances passées et la suite se recalcule (un 2e clic annule). « ✗ pas fait » retire une seule étape : elle reste barrée à sa place, et ce que tu écris à côté passe dans le contenu de séance École Directe. « ＋ Fait aussi » : l'étape suivante a été faite dans ce cours. À côté de chaque document, « déjà donné » indique qu'il a été distribué à un cours précédent. « Détail » donne le déroulé complet, ce qu'il faut préparer, l'activité et les Plickers, et permet de modifier les textes d'une séance. Une évaluation n'est jamais coupée.${coupe(P) ? ` Pour tout faire tenir, les temps d'exercices sont raccourcis de ${fmtD(coupe(P))} au total.` : ''}</p></details></div>
+  </div><div class="liste">`;
   let semaine = '';
   P.cr.forEach((x, i) => {
+    if (x.st && !ui.passes) return;
     const lu = iso(lundi(x.date));
-    if (lu !== semaine) { if (semaine) h += '</div>'; semaine = lu; h += `<div class="chap"><h2>Semaine du ${esc(fmtJ(lu, { day: 'numeric', month: 'long' }))}</h2>`; }
-    const evals = x.pieces.filter((p) => !p.marge && p.y === 'v');
-    const quiz = x.pieces.filter((p) => !p.marge && p.y === 'q');
-    const gives = SEANCES.filter((s) => DEV[s.id] && D[s.id] && D[s.id].give === i);
-    const stLab = { fait: 'Fait', partiel: 'Pas tout fini', annule: 'Annulé' }[x.st];
-    const tags = [x.st ? `<span class="tag ${x.st === 'annule' ? 'eval' : 'fait'}">${stLab}</span>` : '',
-      x.extra ? '<span class="tag extra">Créneau en plus</span>' : '',
-      ...evals.map(() => '<span class="tag eval">Évaluation</span>'),
-      ...quiz.map((p) => `<span class="tag plk">Plickers ${QUIZ[p.sid].quand}</span>`),
-      gives.length ? '<span class="tag dev">Devoir à donner</span>' : ''].join('');
-    const open = ui.openC && P.cr.some((z) => z.id === ui.openC) ? ui.openC === x.id : (nx && nx.id === x.id);
-    const sids = [...new Set(x.pieces.filter((p) => !p.marge).map((p) => p.sid))];
-    const acts = sids.map((sid) => SEANCES.find((s) => s.id === sid)).filter((s) => s.act && x.pieces.some((p) => p.sid === s.id && p.y === 'a'));
-    h += `<details class="seance${x.st ? ' done' : ''}" data-cid="${x.id}" ${open ? 'open' : ''}>
-      <summary><span class="sid">${esc(fmtJ(x.date))}</span><span class="stitle">${esc(resumeCreneau(x))}<small>${esc(JOURS[x.j])} · ${fmtD(x.d)}</small></span>${tags}</summary>
-      <div class="sbody">
-        <div class="seg" role="group" aria-label="Ce créneau">
-          ${[['', 'À venir'], ['fait', 'Fait'], ['partiel', 'Pas tout fini'], ['annule', 'Annulé']].map(([k, l]) => `<button data-cst="${k}" data-c="${x.id}" aria-pressed="${(x.st || '') === k}">${l}</button>`).join('')}
-        </div>
-        ${x.st === 'partiel' ? `<div class="row"><label for="reste-${x.id}">Temps qui n'a pas pu être fait</label>
-          <select id="reste-${x.id}" data-reste="${x.id}">${[10, 15, 20, 30, 40, 45, 60, 85].filter((m) => m <= x.d).map((m) => `<option value="${m}" ${+x.reste === m ? 'selected' : ''}>${fmtD(m)}</option>`).join('')}</select>
-          <span class="hint">Ce qui n'a pas été fait passe au créneau suivant.</span></div>` : ''}
-        <div class="box"><h3>Déroulé minuté</h3>
-          ${x.cap === 0 ? '<p class="hint">Créneau annulé : le contenu passe au créneau suivant.</p>' : `<ol class="deroule">${x.pieces.map((p) => {
-    const t = `${p.t0}–${p.t0 + p.m}`;
-    if (p.marge) return `<li><span class="tps">${t}</span><span><span class="lib">Temps libre</span> Exercices « pour aller plus loin » de la fiche, ou rattrapage</span></li>`;
-    const s = SEANCES.find((q) => q.id === p.sid), b = s.b[p.i];
-    const lab = p.y === 'q' ? '<span class="lib">Plickers</span>' : `<span class="lib">${esc(labPiece(p.sid, p.i))}</span>`;
-    const txt = p.y === 'q' ? b.t.replace(/^Plickers \([^)]*\) : /, `5 questions (${QUIZ[p.sid].quand} de séance) : `) : b.t;
-    return `<li class="y-${p.y}"><span class="tps">${t}</span><span>${lab} ${esc(txt)}${p.suite ? ' (suite)' : ''}${p.coupe ? ' (à finir au créneau suivant)' : ''}</span></li>`;
-  }).join('')}
-            ${x.st === 'partiel' && x.reste ? `<li><span class="tps">${x.d - x.reste}–${x.d}</span><span class="hint">Non fait : reporté au créneau suivant</span></li>` : ''}</ol>`}
-        </div>
-        <div class="sgrid">
-          <div class="box"><h3>Repère et documents</h3>${sids.map((sid) => { const s = SEANCES.find((q) => q.id === sid); return `<div><b>${esc(s.k)}</b><br><span class="hint">${esc(s.t)} · cours : ${esc(s.cours)}</span><div class="docs">${docLinks(sid).map(([l, h, p]) => `<a class="btn mini${p ? ' prof' : ''}" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`; }).join('') || '<p class="hint">—</p>'}</div>
-          <div class="box"><h3>À préparer</h3>${sids.map((sid) => `<div class="hint">${esc(SEANCES.find((q) => q.id === sid).prep)}</div>`).join('') || '<p class="hint">—</p>'}</div>
-        </div>
-        ${x.cap > 0 ? edBox(x, P, i, gives, D) : ''}
-        ${acts.map((s) => `<div class="box"><h3>Activité · ${esc(s.act)}</h3><div class="act">${s.actD}</div></div>`).join('')}
-        ${quiz.map((p) => `<div class="box"><h3>Plickers · ${esc(QUIZ[p.sid].titre)} <span class="tag plk">${QUIZ[p.sid].quand} de séance</span></h3>
-          <details class="inner"><summary>Voir les 5 questions</summary>${quizHtml(p.sid)}</details></div>`).join('')}
-        ${gives.length ? `<div class="box"><h3>Devoir à donner en fin de créneau</h3>
-          <div class="devoir" id="devc-${x.id}">${gives.map((s) => devoirHtml(s.id, P, D[s.id], false)).join('')}${siteLinks(gives.map((s) => s.id))}${apporter(P, i)}</div>
-          <div class="row">${gives.filter((s) => DEV[s.id].fiche).map((s) => devDocs(s.id)).join('')}</div></div>` : (apporter(P, i) ? `<div class="box"><h3>Pas de devoir ce jour-là</h3><div class="devoir">${apporter(P, i)}</div><p class="hint">Les devoirs sont donnés le jeudi, à rendre la semaine suivante.</p></div>` : '')}
-      </div></details>`;
+    if (lu !== semaine) { semaine = lu; h += `<h3 class="semaine">Semaine du ${esc(fmtJ(lu, { day: 'numeric', month: 'long' }))}</h3>`; }
+    h += carteCreneau(c, P, i, nx, D);
   });
-  if (semaine) h += '</div>';
-  return h;
+  return h + '</div>';
+}
+
+/* ---------- Textes modifiés par le professeur (comme le classeur de 6e) ----------
+   Titre, cours, activité, à préparer, étapes (durée, texte, texte École Directe) et devoir de chaque séance.
+   Rangés dans data.perso[séance] (seulement ce qui diffère de l'original) : enregistrés et synchronisés. */
+const ORIG = {};
+SEANCES.forEach((s) => { ORIG[s.id] = { t: s.t, cours: s.cours, act: s.act || '', prep: s.prep || '', blocs: s.b.map((b) => b.t), ed: s.b.map((b) => b.ed || ''), m: s.b.map((b) => b.m), min: s.b.map((b) => b.min), dev: DEV[s.id] ? DEV[s.id].h : null }; });
+function applyPerso() {
+  const PP = (data && data.perso) || {};
+  SEANCES.forEach((s) => {
+    const o = ORIG[s.id], p = PP[s.id] || {};
+    s.t = typeof p.t === 'string' ? p.t : o.t;
+    s.cours = typeof p.cours === 'string' ? p.cours : o.cours;
+    s.act = typeof p.act === 'string' ? p.act : o.act;
+    s.prep = typeof p.prep === 'string' ? p.prep : o.prep;
+    s.b.forEach((b, i) => {
+      b.t = p.blocs && typeof p.blocs[i] === 'string' && p.blocs[i].trim() ? p.blocs[i] : o.blocs[i];
+      const e = p.ed && typeof p.ed[i] === 'string' ? p.ed[i] : o.ed[i];
+      if (e) b.ed = e; else delete b.ed;
+      const m = p.dur && +p.dur[i];
+      if (m >= 1 && m <= 180) { b.m = m; if (o.min[i] == null) delete b.min; else b.min = Math.min(o.min[i], m); }
+      else { b.m = o.m[i]; if (o.min[i] == null) delete b.min; else b.min = o.min[i]; }
+    });
+    if (DEV[s.id]) DEV[s.id].h = typeof p.dev === 'string' ? p.dev : o.dev;
+  });
+}
+const estPerso = (sid) => !!(data.perso && data.perso[sid] && Object.keys(data.perso[sid]).length);
+function cleanDev(html) {
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  const BLOC = /^(P|DIV|LI|UL|OL|H[1-6]|BLOCKQUOTE)$/;
+  const inl = (n) => {
+    if (n.nodeType === 3) return esc(n.textContent.replace(/ /g, ' '));
+    if (n.nodeType !== 1) return '';
+    const tag = n.tagName; if (tag === 'BR') return '\n';
+    const inner = [...n.childNodes].map(inl).join('');
+    if (BLOC.test(tag)) return '\n' + inner + '\n';
+    const fw = n.style && n.style.fontWeight;
+    if (tag === 'B' || tag === 'STRONG' || fw === 'bold' || +fw >= 600) return inner.trim() ? '<b>' + inner + '</b>' : inner;
+    if (tag === 'I' || tag === 'EM') return inner.trim() ? '<i>' + inner + '</i>' : inner;
+    return inner;
+  };
+  const fix = document.createElement('div');
+  return [...tmp.childNodes].map(inl).join('').split('\n').map((l) => { fix.innerHTML = l.trim(); return fix.innerHTML.trim(); })
+    .filter((l) => l.replace(/<\/?[bi]>/g, '').trim()).map((l) => '<p>' + l + '</p>').join('');
+}
+function editBox(s) {
+  const tot = s.b.reduce((a, b) => a + b.m, 0);
+  return `<div class="editbox" id="edit-${s.id}"><h3>✏️ Modifier la séance ${esc(s.id)} · ${esc(s.k)}</h3>
+    <div class="fld"><label for="ed-t-${s.id}">Titre</label><input type="text" id="ed-t-${s.id}" value="${esc(s.t)}"></div>
+    <div class="fld"><label for="ed-c-${s.id}">Cours</label><input type="text" id="ed-c-${s.id}" value="${esc(s.cours)}"></div>
+    <div class="fld"><label for="ed-a-${s.id}">Activité</label><input type="text" id="ed-a-${s.id}" value="${esc(s.act || '')}"></div>
+    <div class="fld"><label for="ed-p-${s.id}">À préparer</label><textarea id="ed-p-${s.id}">${esc(s.prep || '')}</textarea></div>
+    <div class="fld"><label>Déroulé : durée, texte de l'étape, et en dessous le texte du contenu de séance (École Directe)</label>
+      ${s.b.map((b, i) => `<div class="edbloc"><input type="number" class="eddur" data-eddur="${i}" min="1" max="180" step="1" value="${b.m}" aria-label="Durée de l'étape ${i + 1}, en minutes"><span class="hint">min</span><input type="text" class="edtx" data-edbloc="${i}" aria-label="Étape ${i + 1}" value="${esc(b.t)}">
+        <input type="text" class="edtx eded" data-eded="${i}" aria-label="Contenu École Directe de l'étape ${i + 1}" placeholder="École Directe : ${b.y === 'q' ? 'non repris (Plickers)' : b.ex ? esc(exTxt(b.ex)) : 'même texte que l\'étape'}" value="${esc(b.ed || '')}"></div>`).join('')}
+      <p class="hint" data-edtot="${s.id}">Total : ${fmtD(tot)}${tot !== 85 ? ' (prévu : 1h25)' : ''}.</p>
+      <p class="hint">Durée en minutes. Avec les nouvelles durées, la progression de toutes les classes se recalcule.</p></div>
+    ${DEV[s.id] ? `<div class="fld"><label id="ed-dl-${s.id}">Devoir</label>
+      <div class="row"><button class="btn small" data-edbold="${s.id}" title="Ctrl + B"><b>G</b> Gras</button></div>
+      <div class="eddev" id="ed-d-${s.id}" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="ed-dl-${s.id}">${DEV[s.id].h || '<p></p>'}</div>
+      <p class="hint">Entrée = nouveau paragraphe. Le lien des exercices en ligne et la date de rendu sont ajoutés tout seuls.</p></div>` : ''}
+    <div class="row"><button class="btn primary" data-edsave="${s.id}">Enregistrer</button><button class="btn" data-edcancel="${s.id}">Annuler</button>
+      ${estPerso(s.id) ? `<button class="btn danger" data-edreset="${s.id}">Revenir au texte d'origine</button>` : ''}</div>
+  </div>`;
+}
+function savePerso(sid) {
+  const o = ORIG[sid], box = document.getElementById('edit-' + sid); if (!box) return;
+  const p = {};
+  const t = $('#ed-t-' + sid).value.trim(), cours = $('#ed-c-' + sid).value.trim(), act = $('#ed-a-' + sid).value.trim(), prep = $('#ed-p-' + sid).value.trim();
+  if (t && t !== o.t) p.t = t;
+  if (cours && cours !== o.cours) p.cours = cours;
+  if (act !== o.act) p.act = act;
+  if (prep !== o.prep) p.prep = prep;
+  const bl = [...box.querySelectorAll('[data-edbloc]')].map((x, i) => x.value.trim() || o.blocs[i]);
+  if (bl.some((v, i) => v !== o.blocs[i])) p.blocs = bl;
+  const ed = [...box.querySelectorAll('[data-eded]')].map((x) => x.value.trim());
+  if (ed.some((v, i) => v !== o.ed[i])) p.ed = ed;
+  const du = [...box.querySelectorAll('[data-eddur]')].map((x, i) => { const v = Math.round(+x.value); return v >= 1 && v <= 180 ? v : o.m[i]; });
+  if (du.some((v, i) => v !== o.m[i])) p.dur = du;
+  const dv = $('#ed-d-' + sid);
+  if (dv) { const h = cleanDev(dv.innerHTML); if (h !== o.dev) p.dev = h; }
+  data.perso = data.perso || {};
+  if (Object.keys(p).length) data.perso[sid] = p; else delete data.perso[sid];
+  const cid = ui.editC; ui.edit = null; ui.editC = null;
+  applyPerso(); data.classes.forEach(invalider); persist(); render();
+  setTimeout(() => { const d = cid && document.getElementById('cr-' + cid); if (d) d.scrollIntoView({ block: 'start' }); }, 0);
 }
 
 /* ---------- affichage : chapitres ---------- */
@@ -1049,14 +1242,17 @@ function renderManage() {
     <button class="btn danger" id="btnDel">Supprimer la classe</button></div>
     ${ui.confirmDel ? `<div class="confirm"><span>Supprimer « ${esc(c.nom)} » et son suivi ?</span><button class="btn danger" id="btnDelYes">Oui, supprimer</button><button class="btn" id="btnDelNo">Annuler</button></div>` : ''}`;
 }
+const COUL_CLASSE = ['#1d5fc4', '#c4202b', '#1d7f34', '#b35400', '#7b2cb5'];
 function renderBar() {
-  $('#classBar').innerHTML = data.classes.map((c) => `<button class="chip" data-cls="${c.id}" aria-pressed="${cur() && cur().id === c.id}">${esc(c.nom)}</button>`).join('')
+  const k = data.classes.indexOf(cur());
+  if (k >= 0) document.documentElement.setAttribute('data-cls', String(k % 5)); else document.documentElement.removeAttribute('data-cls');
+  $('#classBar').innerHTML = data.classes.map((c, n) => `<button class="chip" data-cls="${c.id}" aria-pressed="${cur() && cur().id === c.id}"><span class="pastille" style="background:${COUL_CLASSE[n % 5]}"></span>${esc(c.nom)}</button>`).join('')
     + (data.classes.length ? `<button class="btn" id="btnManage" aria-expanded="${ui.manage}">${ui.manage ? 'Fermer' : 'Gérer ma progression'}</button>` : '');
 }
 function renderTabs() {
   const c = cur();
   $('#tabs').hidden = !c;
-  $('#tabs').innerHTML = [['creneaux', 'Par créneau'], ['chap', 'Par chapitre'], ['plk', 'Plickers'], ['dev', 'Devoirs'], ['apercu', 'Vue d\'ensemble']]
+  $('#tabs').innerHTML = [['creneaux', 'Séances'], ['chap', 'Par chapitre'], ['plk', 'Plickers'], ['dev', 'Devoirs'], ['apercu', 'Vue d\'ensemble']]
     .map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ui.tab === k}">${l}</button>`).join('');
 }
 function emptyState() {
@@ -1103,8 +1299,20 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.cst !== undefined) {
     const id = t.dataset.c, k = t.dataset.cst;
     if (k) c.cren[id] = { st: k, reste: k === 'partiel' ? (c.cren[id] && c.cren[id].reste) || 30 : 0 }; else delete c.cren[id];
-    ui.openC = id; invalider(c); saveUi(); persist(); render(); return;
+    ui.openC = id; invalider(c); saveUi(); persist(); render();
+    if (k === 'partiel') { const e = document.getElementById('cr-' + id); if (e) e.scrollIntoView({ block: 'nearest' }); }
+    return;
   }
+  if (t.dataset.passes) { ui.passes = !ui.passes; saveUi(); render(); return; }
+  if (t.dataset.omit) { const k = t.dataset.omit; c.omit = c.omit || {}; c.omit[k] = ''; invalider(c); persist(); render(); const f = document.querySelector(`input[data-rep="${k}"]`); if (f) f.focus(); return; }
+  if (t.dataset.unomit) { if (c.omit) delete c.omit[t.dataset.unomit]; invalider(c); persist(); render(); return; }
+  if (t.dataset.plus) { const id = t.dataset.plus, u = t.dataset.upto; const e = c.cren[id] = c.cren[id] || { st: 'fait', reste: 0 }; if (u) e.upto = u; else delete e.upto; invalider(c); persist(); render(); return; }
+  if (t.dataset.edit) { ui.edit = t.dataset.edit; ui.editC = t.dataset.editc || null; render(); const f = $('#ed-t-' + ui.edit); if (f) { f.focus(); const b = $('#edit-' + ui.edit); if (b) b.scrollIntoView({ block: 'start' }); } return; }
+  if (t.dataset.edcancel) { ui.edit = null; ui.editC = null; render(); return; }
+  if (t.dataset.edsave) { savePerso(t.dataset.edsave); return; }
+  if (t.dataset.edreset) { const sid = t.dataset.edreset; if (!confirm('Remettre le texte d\'origine de la séance ' + sid + ' ? Tes modifications de cette séance seront perdues.')) return;
+    if (data.perso) delete data.perso[sid]; ui.edit = null; ui.editC = null; applyPerso(); data.classes.forEach(invalider); persist(); render(); return; }
+  if (t.dataset.edbold) { document.execCommand('bold'); return; }
   if (t.dataset.copydev) {
     const el = document.getElementById('devc-' + t.dataset.copydev); copyText(devoirPlain(el.innerHTML), t, el.innerHTML); return;
   }
@@ -1130,20 +1338,29 @@ document.addEventListener('click', (ev) => {
   }
   if (t.id === 'btnSaveClass') { readManage(c); data.classes.forEach(invalider); persist(); ui.manage = false; render(); return; }
   if (t.id === 'btnAddClass') { readManage(c); const n = newClass('Nouvelle classe', JSON.parse(JSON.stringify(c.edt))); ui.manage = true; render(); $('#fNom').focus(); $('#fNom').select(); return; }
-  if (t.id === 'btnResetSuivi') { c.cren = {}; invalider(c); persist(); render(); return; }
+  if (t.id === 'btnResetSuivi') { c.cren = {}; c.omit = {}; invalider(c); persist(); render(); return; }
   if (t.id === 'btnDel') { ui.confirmDel = true; render(); return; }
   if (t.id === 'btnDelNo') { ui.confirmDel = false; render(); return; }
   if (t.id === 'btnDelYes') { data.classes = data.classes.filter((x) => x.id !== c.id); ui.cls = data.classes[0] ? data.classes[0].id : null; ui.manage = false; ui.confirmDel = false; saveUi(); persist(); render(); return; }
 });
+document.addEventListener('input', (ev) => {
+  const t = ev.target; if (!t.dataset || t.dataset.eddur === undefined) return;
+  const box = t.closest('.editbox'), tot = box && box.querySelector('[data-edtot]'); if (!tot) return;
+  const n = [...box.querySelectorAll('[data-eddur]')].reduce((a, x) => a + (Math.round(+x.value) || 0), 0);
+  tot.textContent = 'Total : ' + fmtD(n) + (n !== 85 ? ' (prévu : 1h25)' : '') + '.';
+});
 document.addEventListener('change', (ev) => {
   const t = ev.target, c = cur(); if (!c) return;
   if (t.dataset.reste) { const e = c.cren[t.dataset.reste]; if (e) { e.reste = +t.value; invalider(c); persist(); render(); } return; }
+  if (t.dataset.rep) { c.omit = c.omit || {}; c.omit[t.dataset.rep] = t.value; invalider(c); persist(); render(); return; }
   if (t.dataset.hj !== undefined) { c.edt.hebdo[+t.dataset.hj].j = +t.value; invalider(c); persist(); render(); return; }
   if (t.dataset.hd !== undefined) { c.edt.hebdo[+t.dataset.hd].d = +t.value; invalider(c); persist(); render(); return; }
   if (['xOn', 'xEvery', 'xJ', 'xD', 'xFirst', 'pDeb', 'pFin'].includes(t.id)) { readManage(c); data.classes.forEach(invalider); persist(); render(); }
 });
 document.addEventListener('toggle', (ev) => {
   const d = ev.target; if (d.tagName === 'DETAILS' && d.dataset.cid && d.open) { ui.openC = d.dataset.cid; saveUi(); }
+  if (d.tagName === 'DETAILS' && d.dataset.det) ui.det = d.open ? d.dataset.det : (ui.det === d.dataset.det ? null : ui.det);
+  if (d.tagName === 'DETAILS' && d.dataset.edd) ui.edd = d.open ? d.dataset.edd : (ui.edd === d.dataset.edd ? null : ui.edd);
 }, true);
 
 /* ---------- sauvegarde dans un fichier ---------- */
@@ -1260,7 +1477,7 @@ async function syncNow() {
   }
 }
 function adoptRemote(d, sha) {
-  data = d; applyPeriode(); sync.sha = sha; sync.dirty = false; saveSync();
+  data = norm(d); applyPeriode(); sync.sha = sha; sync.dirty = false; saveSync();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(syncStrip(data))); } catch (e) { /* rien */ }
   if (!data.classes.some((c) => c.id === ui.cls)) ui.cls = data.classes[0] ? data.classes[0].id : null;
   render();

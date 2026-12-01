@@ -53,3 +53,7 @@ aucun nom). L'élève scanne le QR de sa copie (`#/m/ABC-07`) ou tape son code s
   dans l'autre site (Trigone choisit sa version avec `<body data-niveau="6|5">`).
 - Un nouveau jeu doit avoir un mode solo et un mode duel, et une vraie mécanique où les décisions du joueur sont des
   décisions mathématiques (pas un quiz habillé, pas seulement une course).
+- **Suivi des élèves** (`../suivi/GUIDE.md`) : la page du jeu charge `../suivi.js` ; chaque décision jugée est envoyée
+  avec `Moteur.trace({ jeu, ch, comp, ok, rep, att, err })` en solo et `ctx.trace(k, {…})` en duel (`Suivi.jeu` pour un
+  jeu sans le moteur). Une progression gardée dans le navigateur : ajouter sa clé à `CLES` dans `suivi/suivi.js`,
+  puis recopier `suivi.js` dans les deux sites.

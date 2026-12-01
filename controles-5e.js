@@ -634,7 +634,8 @@ function setupControles() {
     }
     tb.innerHTML = `<div class="table-wrap"><table class="voc res-tab ctl-res"><thead><tr><th>Élève</th><th>Code</th>${c.k.map((k, i) => `<th title="${esc(GENS[k]?.label || k)}">C${i + 1}</th>`).join('')}<th>Remarque</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.ver === 'a' ? ' <span class="small muted">(am.)</span>' : ''}</td><td>${ctlCode(c.id, r.n)}</td>${r.lv.map((l, ci) => `<td${r.doubt[ci] ? ' class="doubt"' : ''}><select data-n="${r.n}" data-ci="${ci}" class="lv-${l}" aria-label="Niveau de ${esc(r.name)}, compétence ${ci + 1}"><option value="">—</option>${LEVELS.map((x) => `<option${x === l ? ' selected' : ''}>${x}</option>`).join('')}</select></td>`).join('')}<td class="small">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>
       <p class="small muted">Cases orangées : doute, vérifie la copie. Tu peux changer chaque niveau.</p>
-      <p><button type="button" class="btn primary" id="ctl-publish"${done.length ? '' : ' disabled'}>🌐 Mettre ${done.length} résultat${done.length > 1 ? 's' : ''} en ligne</button> <button type="button" class="btn" id="ctl-print-lbl"${done.length ? '' : ' disabled'}>🏷️ Imprimer ${done.length} étiquette${done.length > 1 ? 's' : ''}</button> <button type="button" class="btn" id="ctl-copy">Copier le tableau</button></p>
+      <p><button type="button" class="btn primary" id="ctl-publish"${done.length ? '' : ' disabled'}>🌐 Mettre ${done.length} résultat${done.length > 1 ? 's' : ''} en ligne</button> <button type="button" class="btn" id="ctl-print-lbl"${done.length ? '' : ' disabled'}>🏷️ Imprimer ${done.length} étiquette${done.length > 1 ? 's' : ''}</button> <button type="button" class="btn" id="ctl-copy">Copier le tableau</button>${window.Suivi ? ` <button type="button" class="btn" id="ctl-suivi"${done.length ? '' : ' disabled'} title="Range les résultats question par question sur le compte de chaque élève (suivi des élèves)">📊 Envoyer au suivi</button>` : ''}</p>
+      <p id="ctl-suivi-st"></p>
       <p class="small muted" id="ctl-publish-st">En ligne : l'élève scanne le QR de sa copie, ou tape son code sur <b>${esc(siteURL())}#/m</b> (sans nom : seulement le code, les niveaux et le détail ✓/✗). Plus besoin d'étiquettes. Seuls les élèves dont toutes les compétences ont un niveau sont publiés.${!c.qr ? ' <b>Copies imprimées avant le 17/11/2026</b> : leur QR ne contient que le code, les élèves tapent donc leur code sur …/#/m (ou utilise les étiquettes).' : ''}</p>`;
     $('ctl-publish')?.addEventListener('click', async (ev) => {
       const b = ev.currentTarget, st = $('ctl-publish-st'); b.disabled = true; st.className = 'small'; st.textContent = '⏳ Publication…';
@@ -648,6 +649,11 @@ function setupControles() {
     });
     tb.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { const k = c.id + s.dataset.n; edits[k] = edits[k] || {}; edits[k][s.dataset.ci] = s.value; drawTable(); }));
     $('ctl-print-lbl')?.addEventListener('click', () => printLabels(c, done, Number($('ctl-skip').value)));
+    // suivi des élèves : chaque question, juste ou fausse, sur le compte de l'élève (les noms restent sur le serveur du suivi)
+    $('ctl-suivi')?.addEventListener('click', () => Suivi.envoyerControle($('ctl-suivi-st'), {
+      niveau: '5', id: c.id, titre: c.t || '', date: c.d || Date.now(), classe: c.c || '', keys: c.k, chs: c.k.map((k) => (GENS[k] && GENS[k].ch) || null),
+      copies: done.map((r) => ({ n: r.n, name: r.name, lv: r.lv, bits: r.bits, lien: retourURL(c, r.n, r.lv, r.bits) })),
+    }));
     $('ctl-copy').addEventListener('click', async (ev) => {
       const tsv = [['Élève', 'Code', ...c.k.map((k, i) => `C${i + 1} ${GENS[k]?.label || k}`)].join('\t'), ...rows.map((r) => [r.name, ctlCode(c.id, r.n), ...r.lv].join('\t'))].join('\n');
       try { await navigator.clipboard.writeText(tsv); ev.target.textContent = '✔ Copié'; } catch (_) { ev.target.textContent = 'Copie impossible'; }
@@ -795,6 +801,10 @@ function makeBlank(root, ch) {
       fb.className = 'ex-fb ' + (ok ? 'ok' : 'ko');
       fb.innerHTML = (ok ? '<strong>✔ Juste.</strong> ' : res ? '<strong>✘ Faux.</strong> ' : '<strong>✘ Pas de réponse.</strong> ') + msg;
       bits[x.ci] += ok ? '1' : '0';
+      if (window.Suivi && Suivi.connecte()) try {
+        Suivi.log({ src: 'blanc', ch, comp: x.k, ok, essai: 1, aide: 0, ms: null, rep: res ? Suivi.reponse(q) : '(sans réponse)',
+          att: ok ? null : Suivi.texte(msg), extra: { q: (Suivi.texte(x.o.q) || '').slice(0, 300), duree: Math.floor((Date.now() - t0) / 1000) } });
+      } catch (e) { /* le suivi ne doit jamais gêner le contrôle */ }
       const wk = updateWeak(x.k, ok, false);
       if (wk) refreshWeakBadge(ch);
     });

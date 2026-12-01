@@ -235,6 +235,8 @@
       render(`<div class="explain good">🔍 Tout est réécrit en ${D}<sup>es</sup>${p.mode === 'zone' ? '' : ` : la marque est à ${FR([p.target[0] * D / p.target[1], D])}`}${p.mode === 'siphon' ? `, le chaudron contient ${FR([p.start[0] * D / p.start[1], D])}` : ''}.</div>`);
     } });
   }
+  /** suivi des élèves : fractions écrites en texte */
+  const FT = (a) => (a[1] === 1 ? `${a[0]}` : `${a[0]}/${a[1]}`);
   function pour() {
     if (!G || G.phase !== 'play' || !G.tray.length) return;
     const p = G.p, fl = G.tray.map((i) => p.shelf[i].f), amount = sumF(fl);
@@ -243,6 +245,9 @@
     let fail = '';
     if (p.mode === 'zone') { const v = val(next); if (v >= p.zone[1]) fail = `${sumText(fl)} : c’est ${v === p.zone[1] ? 'pile' : 'plus que'} ${p.zone[1]}, ça déborde de la zone !`; else if (v <= p.zone[0]) fail = `${sumText(fl)} : ${v === p.zone[0] ? 'pile' : 'moins que'} ${p.zone[0]}, pas assez pour entrer dans la zone.`; }
     else if (p.mode === 'siphon' ? cmpF(next, p.target) < 0 : cmpF(next, p.target) > 0) fail = p.mode === 'siphon' ? `Tu as retiré trop : il resterait moins que ${FR(p.target)}.` : `Ça dépasse la marque ${FR(p.target)} !`;
+    window.Moteur.trace({ jeu: 'alchimix', ch: 'fractions', comp: 'alchimix:' + p.mode, ok: !fail,
+      rep: `${FT(G.cur)} ${p.mode === 'siphon' ? '−' : '+'} ${fl.map(FT).join(' + ')} = ${FT(next)}`,
+      att: p.mode === 'zone' ? `entre ${p.zone[0]} et ${p.zone[1]}` : FT(p.target), err: fail ? (fail.replace(/<[^>]+>/g, '').slice(0, 60)) : null });
     if (fail) {
       G.boom++; Snd.boom();
       G.tray.forEach((i) => { G.stock[i]++; }); G.tray = [];
@@ -256,6 +261,7 @@
     if (!done) { render(`<div class="explain warn">Versé ! Mais ce n’est pas encore exact : ${p.mode === 'siphon' ? 'il faut encore retirer un peu' : 'il manque encore un peu'}. Combien ?</div>`); return; }
     G.phase = 'done';
     const stars = G.boom === 0 && G.used <= p.best ? 3 : G.boom === 0 ? 2 : 1;
+    window.Moteur.trace({ jeu: 'alchimix', ch: 'fractions', comp: 'alchimix:potion', ok: stars === 3, extra: { mode: p.mode, etoiles: stars, explosions: G.boom, fioles: G.used, meilleur: p.best } });
     G.stars[G.i] = stars; G.i++;
     Snd.brew(); U.confetti(stars * 15 + 10, [G.color, '#ffd36b', '#fff']);
     const detail = p.mode === 'zone' ? `${sumText(G.poured)}, et ${p.zone[0]} < ${FR(sumF(G.poured))} < ${p.zone[1]}.` : p.mode === 'siphon' ? `${FR(p.start)} − ${G.poured.map(FR).join(' − ')} = ${FR(p.target)}.` : `${sumText(G.poured)}${p.reste ? ` = 1 − ${FR(p.reste)}` : ''}.`;
@@ -293,7 +299,7 @@
     { id: 'exp', nom: 'Expert', desc: 'Avec des cinquièmes et des dixièmes', dens: [2, 3, 4, 5, 6, 10], target: () => pick([[1, 1], [9, 10], [6, 5], [4, 3]]) },
   ];
   function duel() {
-    window.Moteur.match({ jeu: 'fraction-jack-5e', titre: 'Fraction Jack', niveauScolaire: 'cinquième', theme: 'alchimix', icone: '🃏', sound: Snd, niveaux: DLV, modes: DMODES, quitter: home,
+    window.Moteur.match({ jeu: 'fraction-jack-5e', ch: 'fractions', titre: 'Fraction Jack', niveauScolaire: 'cinquième', theme: 'alchimix', icone: '🃏', sound: Snd, niveaux: DLV, modes: DMODES, quitter: home,
       start: (ctx) => jack(ctx) });
   }
   function jack(ctx) {
@@ -338,8 +344,10 @@
     }
     function take(k, i) {
       if (J.turn !== k) return;
-      const me = J.pl[k], f = J.market[i];
+      const me = J.pl[k], f = J.market[i], before = me.tot;
       me.list.push(f); me.tot = addF(me.tot, f);
+      ctx.trace(k, { ch: 'fractions', comp: 'jack:prendre', ok: cmpF(me.tot, me.target) <= 0, rep: `${FT(before)} + ${FT(f)} = ${FT(me.tot)}`, att: `≤ ${FT(me.target)}`,
+        err: cmpF(me.tot, me.target) > 0 ? 'déborde' : null });
       J.market[i] = draw();
       Snd.pour();
       J.log = `${U.esc(ctx.P[k].nom)} prend ${FR(f)}.`;

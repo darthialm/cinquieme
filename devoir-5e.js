@@ -102,7 +102,7 @@ function routeDevoir(spec) {
     rec.tries = (rec.tries || 0) + 1; persist();
     start.hidden = true; ex.hidden = false; ex.classList.remove('done');
     makeExercise(ex, null, {
-      limit: n, ch: chs[0], help: true,
+      limit: n, ch: chs[0], help: true, src: 'devoir',
       restartLabel: 'Recommencer le devoir',
       onRestart() { rec.tries++; persist(); },
       summary({ good, limit, helpedCount }) {
