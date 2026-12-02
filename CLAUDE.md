@@ -51,6 +51,8 @@ aucun nom). L'élève scanne le QR de sa copie (`#/m/ABC-07`) ou tape son code s
 - `jeux-commun/moteur.js` et `moteur.css` (questions, pavés, écran coupé gauche/droite, `Moteur.match` pour les duels au
   tour par tour) et le dossier `jeu-trigone/` sont **identiques dans les deux sites** : toute modification se recopie
   dans l'autre site (Trigone choisit sa version avec `<body data-niveau="6|5">`).
+- `demo-180.js` (démo animée de la règle des 180°, `<div class="demo-180"></div>`) est aussi **identique dans les deux
+  sites**.
 - Un nouveau jeu doit avoir un mode solo et un mode duel, et une vraie mécanique où les décisions du joueur sont des
   décisions mathématiques (pas un quiz habillé, pas seulement une course).
 - **Suivi des élèves** (`../suivi/GUIDE.md`) : la page du jeu charge `../suivi.js` ; chaque décision jugée est envoyée

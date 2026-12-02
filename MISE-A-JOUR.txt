@@ -1,3 +1,89 @@
+MISE À JOUR 2026-12-02.5 : cours d'Angles en page blanche sur tablette
+
+À DÉPOSER (à la racine du site) : cours-eleve-Angles.pdf, cours-prof-Angles.pdf, fiche-angles-relations.pdf,
+  fiche-angles-relations-corrige.pdf  (sources/ : cours-Angles.html, fiche-angles-relations*.html, pour les refaire)
+
+- Cause : le chapeau des noms d'angles (BAC avec son « ^ ») était dessiné avec des dégradés CSS. À l'impression en PDF,
+  chacun devenait un dégradé avec transparence (256 dans le cours) ; les lecteurs PDF des tablettes n'affichaient rien.
+- Le chapeau est maintenant un vrai trait. Les PDF sont refaits : même texte, même mise en page, aucun dégradé.
+
+=========================================================
+
+MISE À JOUR 2026-12-02.4 : règle des 180° montrée en animation
+
+À DÉPOSER (à la racine du site) : index.html, demo-180.js (nouveau fichier)
+
+- Nouvelle démo sur la fiche « Angles et parallèles » (partie 1, à la place du triangle fixe) et la fiche « Triangles » (partie 2) : un triangle dont on déplace les sommets ; le bouton « ✂ Rassembler les angles » découpe
+  les trois angles et les pose bout à bout : ils forment un angle plat (180°). L'égalité « 51° + 59° + 70° = 180° »
+  suit la figure. La démo se joue toute seule la première fois qu'elle apparaît à l'écran ; elle ne s'imprime pas.
+- demo-180.js est identique dans les deux sites : toute modification se recopie dans l'autre.
+
+=========================================================
+
+MISE À JOUR 2026-12-02.3 : sauvegarde en ligne fusionnée (plus d'écrasement entre appareils)
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  index.html (numéro de version d'espace-prof.js), espace-prof.js, README.md, mathclash/index.html
+
+- Cause du problème : la sauvegarde en ligne remplaçait tout le fichier par la version de l'appareil qui enregistrait.
+  Le 01/12 au soir, le PC et la tablette se sont écrasés l'un l'autre plusieurs fois (historique de prof-5e.json).
+- Maintenant : fusion clé par clé à partir de la dernière version synchronisée ; si les deux appareils ont modifié la
+  même donnée, fusion (classes MathClash une par une, la liste remplie et la plus récente gagne ; contrôles réunis
+  par identifiant ; listes de classes réunies). Plus de question « garder la version de cet appareil ? ».
+- MathClash : voyant ☁️ dans la barre du haut, synchronisation toutes les 45 s hors question (envoi ET réception),
+  bouton « Synchroniser maintenant », et « 🔎 Retrouver des classes dans les anciennes sauvegardes » (proposé tout
+  seul si l'appareil n'a aucune classe).
+
+=========================================================
+
+MISE À JOUR 2026-12-02.2 : calendrier de l'Avent, case fermée deux jours après
+
+DÉJÀ DÉPOSÉ (dans le dépôt du site de 5e, dossier avent/) : avent/avent.js, avent/index.html
+SERVEUR DU SUIVI : lancer suivi/envoyer.ps1 (routes-avent.php, avent-lib.php, avent-prof.php, prof.js).
+
+- Case J : tous les points le jour J, moitié le lendemain ; à partir du jour J + 2 elle ne rapporte plus rien (réponse
+  montrée en classe) et s'ouvre à tous en entraînement (« 📖 corrigée »).
+- Espace prof du suivi : clic sur une pastille vide d'une case fermée = autoriser un élève absent à la jouer.
+
+=========================================================
+
+MISE À JOUR 2026-12-01.8 : calendrier de l'Avent, plus d'énigme sans être connecté
+
+DÉJÀ DÉPOSÉ (dans le dépôt du site de 5e, dossier avent/) :
+  avent/avent.js, avent/avent.css, avent/index.html
+
+- Pendant le concours (1er décembre → clôture de janvier), un élève non connecté ne peut plus ouvrir de case :
+  sinon il voyait l'énigme en invité, puis se connectait pour répondre pour les points. Les cases affichent
+  « 👤 connecte-toi » et le clic ouvre la connexion. Après la clôture, tout redevient libre en entraînement.
+
+=========================================================
+
+MISE À JOUR 2026-12-01.7 : calendrier de l'Avent, la case du jour ne saute plus
+
+À DÉPOSER (dans le dépôt du site de 5e, dossier avent/) :
+  avent/avent.css, avent/index.html
+
+- Le halo doré de la case du jour changeait d'un coup à chaque pulsation : la case semblait bouger toute seule.
+  Il pulse maintenant en douceur.
+
+=========================================================
+
+MISE À JOUR 2026-12-01.6 : MathClash, séances préparées avec figures
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  README.md, CLAUDE.md, mathclash/index.html, et les NOUVEAUX fichiers mathclash/figures.js, mathclash/seances.js
+
+- Bouton 📚 (ou touche S) en haut de MathClash : recherche d'une séance (« demain », « angles », « N7 »…) ; ses
+  questions passent dans l'ordre, puis retour aux questions au hasard. Lien direct : …/mathclash/index.html?mode=screen&seance=<id>.
+- Figures géométriques calculées aux vraies mesures (figures.js) : sécantes, angles, triangles construits avec leurs
+  angles ; les réponses peuvent aussi être des figures.
+- Aperçu d'une séance avec bonnes réponses et corrections : …/mathclash/index.html?apercu=<id> (ou ?apercu=tout).
+- Première séance : « Angles : adjacents, opposés par le sommet, complémentaires, supplémentaires · nature des
+  triangles » (classeur N7, 14 questions, pour le 2 décembre).
+- CLAUDE.md : marche à suivre pour faire ajouter une séance par l'IA.
+
+=========================================================
+
 MISE À JOUR 2026-12-01.5 : MathClash, classes importées depuis Plickers et sauvegardées en ligne
 
 À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
