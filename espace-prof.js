@@ -190,7 +190,38 @@ async function accesOuvrir(code) {
   return false;
 }
 function psStatus(t) { const el = document.getElementById('prof-sync'); if (el) el.textContent = t; }
-/** Synchronise l'Espace professeur ; renvoie true si des données en ligne ont été appliquées (il faut recharger). */
+async function psDecrypt(key, file) {
+  const u = psU8(file.data);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))));
+}
+async function psH1(v) { return v == null ? null : psB64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(v))))); }
+const psJSON = (s, d) => { try { return JSON.parse(s); } catch (e) { return d; } };
+/** Les deux appareils ont modifié la même donnée : on fusionne au lieu d'écraser. */
+function psMergeValue(k, l, r) {
+  if (k === 'revisions5e-plickers') { // MathClash : classe par classe (la plus récemment modifiée gagne), rien n'est perdu
+    const L = psJSON(l, {}), R = psJSON(r, {}), out = Object.assign({}, R, L);
+    const cl = Object.assign({}, R.classes || {});
+    for (const [n, c] of Object.entries(L.classes || {})) {
+      const o = cl[n];
+      if (!o) { cl[n] = c; continue; }
+      const lu = c.upd || 0, ru = o.upd || 0, lp = !!String(c.list || '').trim(), rp = !!String(o.list || '').trim();
+      cl[n] = lp !== rp ? (lp ? c : o) : lu > ru ? c : ru > lu ? o : c; // une liste remplie l'emporte toujours sur une liste vide
+    }
+    out.classes = cl;
+    if (!out.cur || !cl[out.cur]) out.cur = Object.keys(cl)[0] || '';
+    return JSON.stringify(out);
+  }
+  if (k === 'revisions5e-controles') { // contrôles : réunion par identifiant (version de cet appareil pour un même contrôle)
+    const L = psJSON(l, []), R = psJSON(r, []), ids = new Set(L.map((c) => c && c.id));
+    return JSON.stringify(L.concat(R.filter((c) => c && !ids.has(c.id))).slice(0, 40));
+  }
+  if (k === 'revisions5e-classes') return JSON.stringify([...new Set([...psJSON(r, []), ...psJSON(l, [])])]);
+  if (k === 'revisions5e-amenages') return JSON.stringify(Object.assign({}, psJSON(r, {}), psJSON(l, {})));
+  return String(l).trim() ? l : r; // listes d'élèves (texte) : celle de cet appareil, sauf si elle est vide
+}
+/** Synchronise l'Espace professeur ; renvoie true si des données venues d'un autre appareil ont été appliquées ici.
+    Fusion clé par clé à partir de la dernière version synchronisée (st.kh) : une donnée modifiée sur un seul
+    appareil prend sa nouvelle valeur ; modifiée sur les deux, elle est fusionnée (psMergeValue). Jamais d'écrasement. */
 async function profSync() {
   const cfg = psCfg();
   if (!cfg) { psStatus('Sauvegarde en ligne : pas encore réglée sur cet appareil. Verrouille l\'espace, puis rouvre-le avec ton code d\'accès (le même que sur le site de 6e).'); return false; }
@@ -200,45 +231,78 @@ async function profSync() {
     const key = await crypto.subtle.importKey('raw', psU8(cfg.key), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
     const st = psState(), local = psSnapshot(), hLocal = await psHash(local);
     const remote = await psGet(cfg);
-    const localChanged = hLocal !== st.hash, remoteChanged = !!remote && remote.sha !== st.sha;
-    let takeRemote = false;
-    if (remoteChanged) {
-      if (!localChanged || (!st.sha && !Object.keys(local).length)) takeRemote = true;
-      else takeRemote = !confirm('L\'Espace professeur (5e) a été modifié sur un autre appareil ET sur celui-ci.\n\nOK : garder la version de CET appareil (elle remplacera celle en ligne).\nAnnuler : prendre la version en ligne.');
+    const remoteChanged = !!remote && remote.sha !== st.sha, localChanged = hLocal !== st.hash;
+    if (remote && !remoteChanged && !localChanged) {
+      psStatus('☁️ Sauvegardé en ligne (dépôt privé, chiffré) · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+      return false;
     }
-    if (takeRemote) {
-      const u = psU8(remote.file.data);
-      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))));
-      if (localChanged && Object.keys(local).length) { try { localStorage.setItem('revisions5e-prof-ecarte', JSON.stringify({ date: new Date().toISOString(), keys: local })); } catch (e) { /* rien */ } }
-      Object.keys(local).forEach((k) => { if (!(k in d.keys)) localStorage.removeItem(k); });
-      Object.entries(d.keys).forEach(([k, v]) => { if (psSynced(k)) localStorage.setItem(k, v); });
-      psSetState({ sha: remote.sha, hash: await psHash(psSnapshot()), last: Date.now() });
-      psStatus('Sauvegarde en ligne : version la plus récente récupérée (' + new Date(remote.file.date).toLocaleString('fr-FR') + ').');
-      return true;
-    }
-    if (localChanged || !remote) {
-      // Les fichiers pour la correction assistée ne se fabriquent que sur la page principale (controles-5e.js) :
-      // ailleurs (MathClash), on garde ceux déjà en ligne.
-      let ai = psAiFiles();
-      if (typeof ctlAll !== 'function' && remote) {
-        try { const u0 = psU8(remote.file.data); ai = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u0.slice(0, 12) }, key, u0.slice(12)))).ai || {}; } catch (e) { throw new Error('version en ligne illisible'); }
+    const rd = remote ? await psDecrypt(key, remote.file) : { keys: {}, ai: {} };
+    const rk = rd.keys || {}, kh = st.kh || null, merged = {};
+    for (const k of new Set([...Object.keys(local), ...Object.keys(rk)])) {
+      if (!psSynced(k)) continue;
+      const l = local[k], r = rk[k];
+      let v;
+      if (l === r) v = l;
+      else {
+        const base = kh ? (kh[k] === undefined ? null : kh[k]) : undefined, hl = await psH1(l), hr = await psH1(r);
+        if (base !== undefined && hl === base) v = r;            // modifiée seulement sur l'autre appareil (ou supprimée là-bas)
+        else if (base !== undefined && hr === base) v = l;       // modifiée seulement ici
+        else if (l == null) v = r;                               // historique inconnu : on ne supprime jamais
+        else if (r == null) v = l;
+        else v = psMergeValue(k, l, r);
       }
+      if (v != null) merged[k] = v;
+    }
+    // on applique ici ce qui vient d'ailleurs (copie de secours de l'ancienne version locale)
+    let applied = false;
+    for (const k of new Set([...Object.keys(local), ...Object.keys(merged)])) {
+      if (local[k] === merged[k]) continue;
+      if (!applied) { try { localStorage.setItem('revisions5e-prof-ecarte', JSON.stringify({ date: new Date().toISOString(), keys: local })); } catch (e) { /* rien */ } }
+      applied = true;
+      if (merged[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, merged[k]);
+    }
+    let sha = remote ? remote.sha : null;
+    if (!remote || await psHash(merged) !== await psHash(rk)) {
+      // fichiers pour la correction assistée : fabriqués sur la page principale (controles-5e.js) ; ailleurs, ceux déjà en ligne
+      const ai = typeof ctlAll === 'function' ? psAiFiles() : (rd.ai || {});
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ keys: local, ai }))));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ keys: merged, ai }))));
       const u = new Uint8Array(12 + ct.length); u.set(iv); u.set(ct, 12);
       const file = { type: 'prof-5e-sync', v: 1, salt: cfg.salt, date: new Date().toISOString(), data: psB64(u) };
       const body = { message: 'Espace professeur 5e : enregistrement du ' + new Date().toLocaleString('fr-FR'), content: btoa(unescape(encodeURIComponent(JSON.stringify(file)))) };
       if (remote) body.sha = remote.sha;
       const r = await psFetch(cfg, '/contents/' + PSYNC_FILE, { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
-      if (!r.ok) throw new Error(r.status === 409 || r.status === 422 ? 'conflit, nouvel essai bientôt' : 'GitHub ' + r.status);
-      psSetState({ sha: (await r.json()).content.sha, hash: hLocal, last: Date.now() });
+      if (!r.ok) throw new Error(r.status === 409 || r.status === 422 ? 'enregistrement simultané, nouvel essai bientôt' : 'GitHub ' + r.status);
+      sha = (await r.json()).content.sha;
     }
-    psStatus('☁️ Sauvegardé en ligne (dépôt privé, chiffré) · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    return false;
+    const nkh = {}; for (const k of Object.keys(merged)) nkh[k] = await psH1(merged[k]);
+    psSetState({ sha, hash: await psHash(psSnapshot()), kh: nkh, last: Date.now() });
+    psStatus((applied ? '☁️ Données des autres appareils récupérées et fusionnées' : '☁️ Sauvegardé en ligne (dépôt privé, chiffré)') + ' · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+    return applied;
   } catch (e) {
     psStatus('Sauvegarde en ligne impossible pour l\'instant (' + e.message + '). Nouvel essai automatique.');
     return false;
   } finally { psBusy = false; }
+}
+/** Historique de la sauvegarde : les anciennes versions de prof-5e.json (GitHub les garde toutes), déchiffrées.
+    Sert à retrouver des données écrasées (ex. classes de MathClash). Renvoie [{date, keys}] du plus récent au plus ancien. */
+async function psHistorique(max = 40) {
+  const cfg = psCfg(); if (!cfg || !window.crypto || !crypto.subtle) throw new Error('sauvegarde en ligne non réglée sur cet appareil');
+  const key = await crypto.subtle.importKey('raw', psU8(cfg.key), { name: 'AES-GCM' }, false, ['decrypt']);
+  const r = await psFetch(cfg, '/commits?path=' + PSYNC_FILE + '&per_page=' + max);
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const out = [];
+  for (const c of await r.json()) {
+    try {
+      const f = await psFetch(cfg, '/contents/' + PSYNC_FILE + '?ref=' + c.sha); if (!f.ok) continue;
+      const j = await f.json(); let b64 = j.content;
+      if (!b64 || j.encoding !== 'base64') { const r2 = await psFetch(cfg, '/git/blobs/' + j.sha); if (!r2.ok) continue; b64 = (await r2.json()).content; }
+      const file = JSON.parse(decodeURIComponent(escape(atob(String(b64).replace(/\s/g, '')))));
+      out.push({ date: file.date || c.commit.committer.date, keys: (await psDecrypt(key, file)).keys || {} });
+    } catch (e) { /* version illisible : ignorée */ }
+  }
+  try { const e = JSON.parse(localStorage.getItem('revisions5e-prof-ecarte') || 'null'); if (e && e.keys) out.push({ date: e.date, keys: e.keys, ecarte: true }); } catch (e) { /* rien */ }
+  return out;
 }
 /** À l'ouverture de l'Espace professeur, toutes les 30 s tant qu'il est affiché, après une modification, et quand on quitte la page */
 function profSyncStart() {

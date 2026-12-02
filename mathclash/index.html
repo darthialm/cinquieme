@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="../reglages.js"></script>
 <script>var CHAPTERS = []; /* espace-prof.js en a besoin ; MathClash n'a pas de chapitres */</script>
-<script src="../espace-prof.js?v=2026-12-01.1"></script>
+<script src="../espace-prof.js?v=2026-12-02.3"></script>
 <script src="figures.js?v=2026-12-01.6"></script>
 <script src="seances.js?v=2026-12-01.6"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -104,6 +104,8 @@ input,select{font:inherit;background:var(--panel2);color:var(--txt);border:1px s
 .st.dn{box-shadow:0 0 0 3px var(--ko)}
 .st.saved{box-shadow:0 0 0 3px #60a5fa,0 0 14px #60a5fa}
 .rules{font-size:.82rem;color:var(--mut);line-height:1.35}
+#syncChip.ok{box-shadow:inset 0 -3px 0 var(--ok)} #syncChip.ko{box-shadow:inset 0 -3px 0 var(--ko)} #syncChip.busy{opacity:.6}
+.histo-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 /* Figures et séances */
 .qwrap{display:flex;align-items:center;gap:.7em}
 .qwrap .qt{flex:1;min-width:0}
@@ -239,6 +241,7 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
     <span class="chip" id="trophyChip" title="Défis classe réussis">🏆 <b id="trophies">0</b></span>
     <div class="spacer"></div>
     <button class="chip phone-pill" id="phonePill" title="Relier le téléphone"><span class="dot" id="phoneDot"></span><span id="phoneTxt">Connexion…</span> · code <b id="sessCode">····</b></button>
+    <button class="ibtn" id="syncChip" title="Sauvegarde en ligne">☁️</button>
     <button class="ibtn" id="btnWebcam" title="Webcam locale (secours)">📷</button>
     <button class="ibtn" id="btnSettings" title="Réglages">⚙️</button>
     <button class="ibtn" id="btnFull" title="Plein écran (F)">⛶</button>
@@ -311,6 +314,8 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
           <div id="sImportMsg" style="font-size:.85rem;min-height:1.2em"></div>
           <div style="color:var(--mut);font-size:.8rem">Le plus simple : importez le PDF « Roster » de chaque classe téléchargé depuis Plickers (plusieurs PDF d'un coup = plusieurs classes), ou glissez-les sur cette fenêtre. On peut aussi taper « Prénom numéro », une ligne par élève.<br>Les listes ne sont jamais publiées sur le site : elles sont enregistrées, chiffrées, dans la sauvegarde en ligne de l'Espace professeur (dépôt privé), et donc retrouvées sur tous vos appareils.</div>
           <p id="prof-sync" style="color:var(--mut);font-size:.8rem;margin:6px 0 0"></p>
+          <div style="margin-top:6px"><button id="sSyncNow" type="button">☁️ Synchroniser maintenant</button> <button id="sHisto" type="button">🔎 Retrouver des classes dans les anciennes sauvegardes</button></div>
+          <div id="sHistoBox" style="font-size:.9rem;margin-top:6px"></div>
         </div></div>
       <div class="row"><label>Durée d'une question</label>
         <select id="sDur"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select> s</div>
@@ -803,17 +808,44 @@ const Screen = (() => {
   let phase="ready", q=null, qid=0, answers={}, tStart=0, tEnd=0, accepting=false, lastDelta={}, timerIv=null, bonus=false, moveTimer=null;
   let peer=null, code="", conns=new Set(), askedConnect=false;
   const TOP=BELTS.length-1, MAXP=TOP*2, lvl=p=>p>>1;
-  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3}); store.set(KEY,{settings,classes,cur}); syncDirty=true; };
+  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3,upd:Date.now()}); store.set(KEY,{settings,classes,cur}); syncDirty=true; };
 
   /* ---------- Sauvegarde en ligne : le même fichier chiffré que l'Espace professeur (prof-5e.json) ---------- */
   let syncDirty=false, syncT=null;
   const canSync = () => typeof profSync==="function" && typeof psCfg==="function" && !!psCfg();
+  function syncLamp(state, title){ const c=$("syncChip"); if(!c) return; c.classList.remove("ok","ko","busy"); if(state) c.classList.add(state); c.title=title||"Sauvegarde en ligne"; }
   async function syncNow(){
-    if (!canSync()) return;
-    syncDirty=false;
+    if (!canSync()){ syncLamp("ko","Sauvegarde en ligne pas réglée sur cet appareil : ouvrez l'Espace professeur avec votre code d'accès"); return; }
+    syncDirty=false; syncLamp("busy","Synchronisation…");
     let changed=false; try{ changed=await profSync(); }catch(e){}
+    const t=($("prof-sync")||{}).textContent||"";
+    syncLamp(/impossible|pas encore/.test(t)?"ko":"ok", t || "Sauvegarde en ligne");
     if (changed) reloadFromStorage();
   }
+  /** Cherche dans les anciennes sauvegardes (historique GitHub) les classes absentes ou vides ici, et propose de les remettre */
+  async function chercherHistorique(auto){
+    const box=$("sHistoBox"); if(!box) return;
+    if (typeof psHistorique!=="function" || !canSync()){ if(!auto) box.textContent="La sauvegarde en ligne n'est pas réglée sur cet appareil."; return; }
+    if (!auto) box.textContent="Recherche dans les anciennes sauvegardes…";
+    let vers=[]; try{ vers=await psHistorique(40); }catch(e){ if(!auto) box.textContent="Recherche impossible : "+e.message; return; }
+    const found={};
+    for (const v of vers){ // du plus récent au plus ancien : on garde la version la plus récente non vide de chaque classe
+      const d=psJSON2(v.keys["revisions5e-plickers"]); if(!d||!d.classes) continue;
+      for (const [n,c] of Object.entries(d.classes)){ const nb=parseRoster(c.list||"").list.length; if(nb && !found[n]) found[n]={c, nb, date:v.date}; }
+    }
+    const manque=Object.entries(found).filter(([n])=>!classes[n] || !parseRoster(classes[n].list||"").list.length);
+    if (!manque.length){ if(!auto) box.textContent=Object.keys(found).length ? "✔ Toutes les classes trouvées dans l'historique sont déjà sur cet appareil." : "Aucune classe MathClash dans les anciennes sauvegardes."; return; }
+    box.innerHTML=`<b>Classes retrouvées dans les anciennes sauvegardes :</b>`+manque.map(([n,x])=>`<label class="histo-row"><input type="checkbox" checked data-n="${esc(n)}"> ${esc(n)} — ${x.nb} élève${x.nb>1?"s":""} <small style="color:var(--mut)">(sauvegarde du ${new Date(x.date).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></label>`).join("")
+      +`<button id="sHistoOk" type="button" class="btn-ok" style="margin-top:6px">Remettre ces classes</button>`;
+    $("sHistoOk").onclick=()=>{
+      keepListText(); let k=0;
+      box.querySelectorAll("input:checked").forEach(i=>{ const x=found[i.dataset.n]; if(!x) return; classes[i.dataset.n]=Object.assign({}, x.c, {upd:Date.now()}); if(!cur||!parseRoster((classes[cur]||{}).list||"").list.length) cur=i.dataset.n; k++; });
+      store.set(KEY,{settings,classes,cur}); loadClass(); fillClassSelect(); renderMode(); $("qNum").textContent=qnum; save(); syncSoon();
+      box.textContent=`✔ ${k} classe${k>1?"s":""} remise${k>1?"s":""} ; elle${k>1?"s":""} vont être renvoyée${k>1?"s":""} dans la sauvegarde en ligne.`;
+    };
+    if (auto){ openSettings(); toast("🔎 CLASSES RETROUVÉES", "dans les anciennes sauvegardes : vérifiez et cliquez sur « Remettre »", 3000); }
+  }
+  const psJSON2 = x => { try{ return JSON.parse(x); }catch(e){ return null; } };
   function syncSoon(){ clearTimeout(syncT); syncT=setTimeout(syncNow,3000); }
   /** Une version plus récente est arrivée d'un autre appareil : on la recharge (hors question en cours) */
   function reloadFromStorage(){
@@ -826,8 +858,9 @@ const Screen = (() => {
   }
   function syncStart(){
     if (!canSync()){ $("prof-sync").textContent="☁️ Sauvegarde en ligne : pas encore réglée sur cet appareil. Ouvrez l'Espace professeur avec votre code d'accès (le même que sur le site de 6e), puis revenez ici."; return; }
-    syncNow();
-    setInterval(()=>{ if (syncDirty && phase!=="question" && document.visibilityState==="visible") syncNow(); }, 60000);
+    syncNow().then(()=>{ if (!Object.values(classes).some(c=>String(c.list||"").trim())) chercherHistorique(true); });
+    // toutes les 45 s hors question : envoie ce qui a changé ici ET récupère ce qui a changé ailleurs
+    setInterval(()=>{ if (phase!=="question" && document.visibilityState==="visible") syncNow(); }, 45000);
     document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="hidden" && syncDirty) syncNow(); });
   }
 
@@ -876,7 +909,7 @@ const Screen = (() => {
         if (!r.list.length){ done.push(`⚠ ${f.name} : aucun élève trouvé`); continue; }
         const name=(r.title || f.name.replace(/\s*-?\s*Roster.*$/i,"").replace(/\.pdf$/i,"")).trim() || "Ma classe";
         if (!classes[name]) classes[name]={list:"",belts:{},qnum:1,v:3};
-        classes[name].list=r.list.map(x=>`${x.name} ${x.id}`).join("\n");
+        classes[name].list=r.list.map(x=>`${x.name} ${x.id}`).join("\n"); classes[name].upd=Date.now();
         cur=name; done.push(`✔ ${name} : ${r.list.length} élève${r.list.length>1?"s":""}`);
       }catch(err){ done.push(`⚠ ${f.name} : ${err.message}`); }
     }
@@ -919,6 +952,9 @@ const Screen = (() => {
       MODES[m].reset(); lastDelta={}; save(); renderMode(); };
     $("sTeams").onclick=()=>{ if(!confirm("Tirer au sort de nouvelles équipes (Rouges / Bleus) ?")) return; ms.tug.teams=makeTeams(); save(); renderMode(); $("sTeamsMsg").textContent="✔ Nouvelles équipes tirées au sort."; };
     $("modeChip").onclick=openSettings;
+    $("syncChip").onclick=()=>{ openSettings(); syncNow(); };
+    $("sSyncNow").onclick=()=>syncNow();
+    $("sHisto").onclick=()=>chercherHistorique(false);
     $("seanceChip").onclick=openSeances; $("seanceClose").onclick=()=>$("seanceModal").classList.add("hidden");
     $("seanceSearch").oninput=renderSeanceList;
     $("seanceSearch").onkeydown=e=>{ if(e.key==="Enter"){ const b=$("seanceList").querySelector(".sitem"); if(b) chooseSeance(b.dataset.id); } if(e.key==="Escape") $("seanceModal").classList.add("hidden"); };
@@ -1397,7 +1433,7 @@ const Screen = (() => {
     $("sList").value = cur&&classes[cur] ? classes[cur].list : "";
     $("sListMsg").textContent="";
   }
-  function keepListText(){ if(cur&&classes[cur]) classes[cur].list=$("sList").value; }
+  function keepListText(){ if(cur&&classes[cur] && classes[cur].list!==$("sList").value){ classes[cur].list=$("sList").value; classes[cur].upd=Date.now(); } }
   function setupClassUI(){
     $("sClass").onchange=()=>{ keepListText(); cur=$("sClass").value; fillClassSelect(); };
     $("sNewClass").onclick=()=>{
