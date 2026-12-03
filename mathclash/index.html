@@ -10,8 +10,8 @@
 <script src="../reglages.js"></script>
 <script>var CHAPTERS = []; /* espace-prof.js en a besoin ; MathClash n'a pas de chapitres */</script>
 <script src="../espace-prof.js?v=2026-12-02.3"></script>
-<script src="figures.js?v=2026-12-03.4"></script>
-<script src="seances.js?v=2026-12-03.4"></script>
+<script>/* figures et séances : toujours la dernière version (une tablette garde sinon l'ancienne en cache) */
+(function(){ var v=Date.now(); document.write('<script src="figures.js?t='+v+'"><\/script><script src="seances.js?t='+v+'"><\/script>'); })();</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
@@ -104,6 +104,24 @@ input,select{font:inherit;background:var(--panel2);color:var(--txt);border:1px s
 .st.dn{box-shadow:0 0 0 3px var(--ko)}
 .st.saved{box-shadow:0 0 0 3px #60a5fa,0 0 14px #60a5fa}
 .rules{font-size:.82rem;color:var(--mut);line-height:1.35}
+/* Écran de lancement */
+.lobby{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:22px 16px}
+.lobby-box{width:min(1150px,100%);display:flex;flex-direction:column;gap:18px}
+.lobby h1{margin:0;font-size:clamp(1.8rem,3vw,2.6rem)} .lobby h1 span{color:var(--D)}
+.lb-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lb-lab{flex:none;width:120px;color:var(--mut);font-weight:600} .lb-lab b{font-size:1.5rem;color:var(--txt)}
+.lb-modes{display:flex;flex-wrap:wrap;gap:8px}
+.lb-mode{background:var(--panel2);border:2px solid transparent;font-weight:400;font-size:1.1rem}
+.lb-mode.on{border-color:var(--acc);background:#3b2f86}
+.lb-pick{flex:1;text-align:left;font-weight:400;font-size:1.1rem;border:2px dashed var(--line)}
+.lb-pick small{color:var(--mut)}
+.lb-hint{color:var(--mut);font-size:.88rem;margin-bottom:10px}
+.lb-names{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lb-n{background:#14532d;border:2px solid var(--ok);font-size:1.15rem;padding:.4em .85em}
+.lb-n.abs{background:var(--panel2);border-color:transparent;opacity:.45;text-decoration:line-through}
+.lb-go{font-size:1.5rem;padding:.8em 2.2em;align-self:center}
+.lb-go kbd{font-size:.55em;opacity:.7;font-family:inherit}
+.st.abs{opacity:.3;text-decoration:line-through}
 #syncChip.ok{box-shadow:inset 0 -3px 0 var(--ok)} #syncChip.ko{box-shadow:inset 0 -3px 0 var(--ko)} #syncChip.busy{opacity:.6}
 .histo-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 /* Figures et séances */
@@ -243,9 +261,22 @@ body.redflash::after{content:"";position:fixed;inset:0;background:#ef4444;pointe
     <button class="chip phone-pill" id="phonePill" title="Relier le téléphone"><span class="dot" id="phoneDot"></span><span id="phoneTxt">Connexion…</span> · code <b id="sessCode">····</b></button>
     <button class="ibtn" id="syncChip" title="Sauvegarde en ligne">☁️</button>
     <button class="ibtn" id="btnWebcam" title="Webcam locale (secours)">📷</button>
+    <button class="ibtn" id="btnLobby" title="Présents, mode, séance : écran de lancement">👥</button>
     <button class="ibtn" id="btnSettings" title="Réglages">⚙️</button>
     <button class="ibtn" id="btnFull" title="Plein écran (F)">⛶</button>
     <a class="ibtn" href="../index.html#/prof" title="Retour à l'Espace professeur">↩</a>
+  </div>
+  <div class="lobby hidden" id="lobby">
+    <div class="lobby-box">
+      <h1>🥋 Nouvelle partie <span id="lbClass"></span></h1>
+      <div class="lb-row"><span class="lb-lab">Mode de jeu</span><div class="lb-modes" id="lbModes"></div></div>
+      <div class="lb-row"><span class="lb-lab">Questions</span><button type="button" id="lbSeance" class="lb-pick"></button></div>
+      <div class="lb-row" style="align-items:flex-start"><span class="lb-lab">Présents<br><b id="lbCount"></b></span>
+        <div style="flex:1"><div class="lb-hint">Touchez un prénom pour le marquer <b>absent</b> (ou de nouveau présent). Un absent ne gagne ni ne perd rien et ne compte pas dans les pourcentages. Si sa carte est scannée, il redevient présent tout seul.</div>
+          <div class="lb-names" id="lbNames"></div>
+          <button type="button" id="lbAll">Tout le monde est là</button></div></div>
+      <button type="button" class="btn-go lb-go" id="lbGo">▶ Commencer la partie <kbd>Entrée</kbd></button>
+    </div>
   </div>
   <div class="split">
     <div class="left">
@@ -805,10 +836,14 @@ const Screen = (() => {
   const classes = S.classes || {};
   let cur = S.cur && classes[S.cur] ? S.cur : (Object.keys(classes)[0] || "");
   let belts={}, stats={}, troph=0, qnum=1, ms={};
+  let absents=new Set();
+  const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const present = s => !absents.has(s.id);
+  const PRES = () => ROSTER.filter(present);
   let phase="ready", q=null, qid=0, answers={}, tStart=0, tEnd=0, accepting=false, lastDelta={}, timerIv=null, bonus=false, moveTimer=null;
   let peer=null, code="", conns=new Set(), askedConnect=false;
   const TOP=BELTS.length-1, MAXP=TOP*2, lvl=p=>p>>1;
-  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3,upd:Date.now()}); store.set(KEY,{settings,classes,cur}); syncDirty=true; };
+  const save=()=>{ if(cur&&classes[cur]) Object.assign(classes[cur],{belts,st:stats,troph,qnum,modes:ms,v:3,upd:Date.now(),abs:{date:today(),ids:[...absents]}}); store.set(KEY,{settings,classes,cur}); syncDirty=true; };
 
   /* ---------- Sauvegarde en ligne : le même fichier chiffré que l'Espace professeur (prof-5e.json) ---------- */
   let syncDirty=false, syncT=null;
@@ -878,7 +913,7 @@ const Screen = (() => {
     }
     if (n){
       store.set(KEY,{settings,classes,cur});
-      if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); }
+      if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); if(phase==="lobby") renderLobby(); }
       syncDirty=true; syncSoon(); toast("📋 CLASSE"+(n>1?"S":"")+" CHARGÉE"+(n>1?"S":""), Object.keys(doc.classes).join(" · "), 2200);
     }
     return n;
@@ -891,7 +926,7 @@ const Screen = (() => {
     for (const k in classes) delete classes[k];
     Object.assign(classes,S2.classes||{});
     cur = S2.cur&&classes[S2.cur] ? S2.cur : (Object.keys(classes)[0]||"");
-    if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); }
+    if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); if(phase==="lobby") renderLobby(); }
   }
   function syncStart(){
     if (!canSync()){ $("prof-sync").textContent="☁️ Sauvegarde en ligne : pas encore réglée sur cet appareil. Ouvrez l'Espace professeur avec votre code d'accès (le même que sur le site de 6e), puis revenez ici."; return; }
@@ -965,6 +1000,7 @@ const Screen = (() => {
       stats[s.id] = Object.assign({k:0,sh:0,star:0}, c.st&&c.st[s.id]);
     }
     troph=c.troph||0; qnum=c.qnum||1; lastDelta={};
+    absents=new Set((c.abs&&c.abs.date===today()&&Array.isArray(c.abs.ids)) ? c.abs.ids.filter(id=>NAME[id]) : []); // les absents ne valent que pour la journée
     ms=c.modes||{}; ensureModes();
     $("classChip").innerHTML = cur ? `Classe <b>${esc(cur)}</b>` : `<b>Aucune classe</b>`;
     $("trophies").textContent=troph;
@@ -977,7 +1013,11 @@ const Screen = (() => {
     const askSea=new URLSearchParams(location.search).get("seance");
     if (askSea && seanceById(askSea) && askSea!==settings.seance){ settings.seance=askSea; setSpos(0); }
     if (settings.seance && !activeSeance()) settings.seance="";
-    newQuestion(false);
+    renderMode(); showLobby();
+    $("btnLobby").onclick=showLobby; $("lbGo").onclick=startGame; $("lbSeance").onclick=openSeances;
+    $("lbAll").onclick=()=>{ absents.clear(); save(); renderLobby(); renderMode(); };
+    $("lbNames").onclick=e=>{ const b=e.target.closest(".lb-n"); if(!b) return; const id=+b.dataset.id; absents.has(id)?absents.delete(id):absents.add(id); save(); renderLobby(); renderMode(); };
+    $("lbModes").onclick=e=>{ const b=e.target.closest(".lb-mode"); if(!b) return; settings.mode=b.dataset.m; save(); renderLobby(); renderMode(); };
     if (!ROSTER.length) openSettings();
     $("btnLaunch").onclick=launch; $("btnReveal").onclick=reveal; $("btnNext").onclick=next;
     $("btnFull").onclick=fullscreen; $("btnSettings").onclick=openSettings; $("sClose").onclick=closeSettings;
@@ -1000,7 +1040,7 @@ const Screen = (() => {
     $("btnWebcam").onclick=LocalCam.toggle; $("lvClose").onclick=LocalCam.stop;
     document.addEventListener("keydown",e=>{
       if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector(".modal:not(.hidden)")) return;
-      if (e.code==="Space"){ e.preventDefault(); launch(); }
+      if (e.code==="Space" || (e.key==="Enter" && phase==="lobby")){ e.preventDefault(); launch(); }
       else if (e.key==="r"||e.key==="R") reveal();
       else if (e.key==="n"||e.key==="N") next();
       else if (e.key==="f"||e.key==="F") fullscreen();
@@ -1046,7 +1086,7 @@ const Screen = (() => {
   }
   function stateMsg(){
     return {type:"state", phase, qid, qnum, accepting, endsIn:Math.max(0,tEnd-performance.now()),
-      answered:Object.keys(answers).length, total:ROSTER.length, correct:phase==="revealed"?q.correct:null};
+      answered:Object.keys(answers).length, total:PRES().length, correct:phase==="revealed"?q.correct:null};
   }
   function sendState(c){ const m=stateMsg(); if(c){ try{c.send(m);}catch(e){} return; } for(const k of conns){ try{k.send(m);}catch(e){} } }
   function onMsg(m){
@@ -1076,6 +1116,7 @@ const Screen = (() => {
     if (bonus) toast("⚡ QUESTION BONUS ⚡",MODES[mode()].bonusTxt,2200);
   }
   function launch(){
+    if (phase==="lobby") return startGame();
     if (phase!=="ready") return;
     phase="question"; accepting=true; tStart=performance.now(); tEnd=tStart+settings.dur*1000;
     LocalCam.resetTracker();
@@ -1094,6 +1135,7 @@ const Screen = (() => {
     if (phase!=="question" || !accepting) return;
     if (fromQid!==undefined && fromQid!==qid) return;
     if (!NAME[card] || !"ABCD".includes(ans)) return;
+    if (absents.has(card)){ absents.delete(card); save(); renderMode(); toast("👋 "+NAME[card]+" est là", "remis présent (sa carte a été lue)", 1600); }
     const prev=answers[card];
     if (prev && prev.ans===ans) return;
     answers[card]={ans, t:Math.max(0,+t||0)};
@@ -1113,7 +1155,7 @@ const Screen = (() => {
     });
     $("sol").innerHTML="💡 "+q.sol; $("sol").classList.remove("hidden");
     fitQuestion();
-    const nOk=ROSTER.filter(s=>isOk(s.id)).length, pct=ROSTER.length? nOk/ROSTER.length : 0;
+    const nOk=PRES().filter(s=>isOk(s.id)).length, pct=PRES().length? nOk/PRES().length : 0;
     // 1) on montre d'abord qui a juste / faux, sans rien bouger ;  2) le mode calcule ses effets ;  3) animation
     lastDelta={};
     const M=MODES[mode()];
@@ -1121,7 +1163,7 @@ const Screen = (() => {
     M.render(false, M.before?M.before():undefined);
     const res=M.score(nOk,pct);
     save();
-    setPhaseTxt(`Bonne réponse : ${q.correct} — ${nOk} / ${ROSTER.length} juste${nOk>1?"s":""} (${Math.round(pct*100)} %)`);
+    setPhaseTxt(`Bonne réponse : ${q.correct} — ${nOk} / ${PRES().length} juste${nOk>1?"s":""} (${Math.round(pct*100)} %)`);
     beep(523,.12,.12,"triangle"); setTimeout(()=>beep(784,.2,.12,"triangle"),130);
     updateButtons(); sendState();
     const myQ=qid;
@@ -1129,13 +1171,13 @@ const Screen = (() => {
     moveTimer=setTimeout(()=>{
       if (qid!==myQ) return;
       (res.animate||(()=>M.render(true)))();
-      setPhaseTxt(`Bonne réponse : ${q.correct} — ${nOk} / ${ROSTER.length} juste${nOk>1?"s":""} · ${res.bits.filter(Boolean).join(" · ")||"rien ne bouge"}`);
+      setPhaseTxt(`Bonne réponse : ${q.correct} — ${nOk} / ${PRES().length} juste${nOk>1?"s":""} · ${res.bits.filter(Boolean).join(" · ")||"rien ne bouge"}`);
       if (res.good) [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.12,.1,"triangle"),i*90));
       setTimeout(()=>{ if (qid===myQ && res.fx) res.fx(); },1000);
     },1300);
   }
   function next(){
-    if (phase==="question") return; clearInterval(timerIv);
+    if (phase==="question" || phase==="lobby") return; clearInterval(timerIv);
     const sea=activeSeance();
     if (sea && spos()<sea.questions.length){
       setSpos(spos()+1);
@@ -1190,7 +1232,8 @@ const Screen = (() => {
     settings.seance=id;
     if (sea && (id!==was || spos()>=sea.questions.length)) setSpos(0);
     save(); $("seanceModal").classList.add("hidden");
-    if (phase!=="question"){ qid++; newQuestion(false); }
+    if (phase==="lobby") renderLobby();
+    else if (phase!=="question"){ qid++; newQuestion(false); }
     else renderSeanceChip();
     if (sea) toast("📚 "+(sea.chapitre||"Séance"), sea.questions.length+" questions", 1600);
   }
@@ -1201,18 +1244,48 @@ const Screen = (() => {
 
   /* ---------- Rendu commun ---------- */
   function setPhaseTxt(t){ $("phaseTxt").textContent=t; }
+  /* ---------- Écran de lancement : présents, mode, séance ---------- */
+  function showLobby(){
+    if (phase==="question") return;
+    clearInterval(timerIv); clearTimeout(moveTimer);
+    if (phase==="revealed"){ // la question révélée est jouée : on reprendra à la suivante
+      const sea=activeSeance(); if (sea && spos()<sea.questions.length) setSpos(spos()+1);
+      qnum++; $("qNum").textContent=qnum; save();
+    }
+    phase="lobby"; answers={}; lastDelta={};
+    $("lobby").classList.remove("hidden"); document.querySelector(".split").classList.add("hidden");
+    renderLobby(); updateButtons(); sendState();
+  }
+  function renderLobby(){
+    $("lbClass").textContent = cur ? "· "+cur : "";
+    $("lbModes").innerHTML = Object.entries(MODES).map(([k,M])=>`<button type="button" class="lb-mode${mode()===k?" on":""}" data-m="${k}">${M.label}</button>`).join("");
+    const sea=activeSeance(), n=sea?sea.questions.length:0, p=sea?Math.min(spos(),n):0;
+    $("lbSeance").innerHTML = sea
+      ? `📚 <b>${esc(sea.titre)}</b> <small>· ${n} questions${p&&p<n?` · reprise à la question ${p+1}`:""}${p>=n?" · terminée (elle recommencera)":""} — cliquer pour changer</small>`
+      : `🎲 <b>Questions au hasard</b> <small>(thèmes des Réglages) — cliquer pour choisir une séance</small>`;
+    $("lbNames").innerHTML = ROSTER.map(s=>`<button type="button" class="lb-n${absents.has(s.id)?" abs":""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
+      || `<p style="color:var(--mut)">Ajoutez la liste de la classe dans ⚙️ Réglages (ou importez le PDF de Plickers).</p>`;
+    $("lbCount").textContent = `${PRES().length} / ${ROSTER.length}`;
+  }
+  function startGame(){
+    if (phase!=="lobby") return;
+    const sea=activeSeance(); if (sea && spos()>=sea.questions.length) setSpos(0);
+    $("lobby").classList.add("hidden"); document.querySelector(".split").classList.remove("hidden");
+    save(); qid++; newQuestion(false); renderMode();
+    toast("🥋 C'EST PARTI !", `${PRES().length} élève${PRES().length>1?"s":""} en jeu${absents.size?` · ${absents.size} absent${absents.size>1?"s":""}`:""}`, 1600);
+  }
   function updateButtons(){
-    $("btnLaunch").disabled=phase!=="ready"; $("btnReveal").disabled=phase!=="question"; $("btnNext").disabled=phase==="question";
+    $("btnLaunch").disabled=phase!=="ready"&&phase!=="lobby"; $("btnReveal").disabled=phase!=="question"; $("btnNext").disabled=phase==="question";
   }
   function updateCount(){
     const n=Object.keys(answers).length;
     $("ansTitle").textContent = phase==="revealed" ? "Résultats" : "Réponses";
-    $("ansCount").textContent=`${n} / ${ROSTER.length}`;
-    $("pfill").style.width=(ROSTER.length? n/ROSTER.length*100 : 0)+"%";
+    $("ansCount").textContent=`${n} / ${PRES().length}`;
+    $("pfill").style.width=(PRES().length? n/PRES().length*100 : 0)+"%";
   }
   /** Étiquette d'un élève : s'allume quand sa carte est lue, verte / rouge à la révélation */
   function chipHTML(s, extraCls, pre, icons){
-    const a=answers[s.id]; let cls="st";
+    const a=answers[s.id]; let cls="st"; if (absents.has(s.id)) cls+=" abs";
     if (phase==="revealed") cls+= a ? (a.ans===q.correct?" ok":" ko") : " none"; else if (a) cls+=" ans";
     const ic=(icons||"")+(phase==="revealed"&&a?` ${a.ans}`:"");
     return `<span class="${cls}${extraCls?" "+extraCls:""}" data-id="${s.id}" title="Carte ${s.id}">${pre||""}${esc(s.name)}${ic?`<span class="ic">${ic}</span>`:""}</span>`;
@@ -1273,7 +1346,7 @@ const Screen = (() => {
       },
       score(nOk,pct){
         let up=0, dn=0, saved=0, shields=0, stars=0, newBelt=0; const black=[];
-        for (const s of ROSTER){
+        for (const s of PRES()){
           const a=answers[s.id], st=stats[s.id], old=belts[s.id], d=(lastDelta[s.id]={});
           const ok=isOk(s.id), fall = a ? !ok : settings.noAns==="down";
           let nb=old;
@@ -1288,7 +1361,7 @@ const Screen = (() => {
           d.belt=nb-old; d.lv=lvl(nb)-lvl(old); belts[s.id]=nb;
           if (d.belt>0) up++; if (d.belt<0) dn++; if (d.lv>0) newBelt++; if (d.lv>0 && nb===MAXP) black.push(s.name);
         }
-        const win = ROSTER.length>0 && pct>=2/3; if (win) troph++;
+        const win = PRES().length>0 && pct>=2/3; if (win) troph++;
         return { good:up, bits:[up&&`▲ ${up} ${plural(up,"progresse","progressent")}`, newBelt&&`🥋 ${newBelt} ${plural(newBelt,"nouvelle ceinture","nouvelles ceintures")}`, dn&&`▼ ${dn} ${plural(dn,"recule","reculent")}`, saved&&`🛡️ ${saved} ${plural(saved,"sauvé","sauvés")}`, shields&&`🔥 ${shields} ${plural(shields,"nouveau bouclier","nouveaux boucliers")}`, stars&&`⭐ ${stars} ${plural(stars,"étoile","étoiles")}`],
           fx(){
             if (win){ $("trophies").textContent=troph; confetti(); toast("🏆 DÉFI CLASSE RÉUSSI !",`${Math.round(pct*100)} % de bonnes réponses`,2600); fanfare(); }
@@ -1321,7 +1394,7 @@ const Screen = (() => {
       score(nOk){
         const b=ms.boss, prev={...b}, dmg=nOk*(bonus?2:1);
         const hp=Math.max(0,b.hp-dmg), killed=hp===0;
-        const attack = !killed && nOk < ROSTER.length/2;
+        const attack = !killed && nOk < PRES().length/2;
         b.hp=hp; if (attack) b.lives--;
         const lost = b.lives<=0;
         if (killed){ const w=(b.wins||0)+1; ms.boss=newBoss(b.lv+1); ms.boss.wins=w; }
@@ -1371,7 +1444,7 @@ const Screen = (() => {
       },
       before(){ return {pos:ms.tug.pos}; },
       score(){
-        const T=ms.tug, pc=[0,1].map(k=>{ const m=ROSTER.filter(s=>T.teams[s.id]===k); return m.length? m.filter(s=>isOk(s.id)).length/m.length : 0; });
+        const T=ms.tug, pc=[0,1].map(k=>{ const m=PRES().filter(s=>T.teams[s.id]===k); return m.length? m.filter(s=>isOk(s.id)).length/m.length : 0; });
         const P=pc.map(p=>Math.round(p*100));
         let move=Math.round((pc[1]-pc[0])*10)*(bonus?2:1);
         if (!move && pc[0]!==pc[1]) move = pc[1]>pc[0]?1:-1;
@@ -1406,7 +1479,7 @@ const Screen = (() => {
       },
       score(){
         const H=ms.surv.h, G=ms.surv.g; let lost=0, healed=0; const elim=[], back=[];
-        for (const s of ROSTER){
+        for (const s of PRES()){
           const a=answers[s.id], ok=isOk(s.id), fall = a ? !ok : settings.noAns==="down", d=(lastDelta[s.id]={});
           if (H[s.id]>0){
             if (ok && bonus && H[s.id]<3){ H[s.id]++; healed++; }
@@ -1506,12 +1579,13 @@ const Screen = (() => {
     if (phase!=="question") answers={};
     save(); syncSoon(); $("settings").classList.add("hidden"); $("qNum").textContent=qnum; renderLadder(); sendState();
     if (phase==="ready"){ if(lvlChanged||thChanged){ qid++; newQuestion(false);} else $("tnum").textContent=settings.dur; }
+    if (phase==="lobby") renderLobby();
     if (!askedConnect && peer && peer.open && !conns.size){ askedConnect=true; $("connectModal").classList.remove("hidden"); }
   }
   function simulate(){
     if (phase==="ready") launch();
     if (phase!=="question") return;
-    const ids=shuffle(ROSTER.map(s=>s.id)).slice(0,rnd(Math.ceil(ROSTER.length*0.6),ROSTER.length));
+    const P=PRES(), ids=shuffle(P.map(s=>s.id)).slice(0,rnd(Math.ceil(P.length*0.6),P.length));
     ids.forEach((id,i)=>setTimeout(()=>receiveScan(id, Math.random()<.7?q.correct:pick(["A","B","C","D"]), performance.now()-tStart), 120*i+rnd(0,150)));
   }
   return { init, receiveLocal:(card,ans,ts)=>receiveScan(card,ans,ts-tStart), get phase(){return phase;} };
@@ -1625,7 +1699,7 @@ const Phone = (() => {
     if (m.phase==="question" && m.qid!==curQid){ curQid=m.qid; launchLocal=performance.now()-0; scanner&&scanner.reset(); recent.length=0; renderRecent(); }
     if (m.phase!=="question" && m.qid!==curQid){ curQid=-1; }
     st=m; stAt=performance.now();
-    const label={ready:"Prêt — question "+m.qnum, question:"🔴 Scan en cours — Q"+m.qnum, revealed:"Réponse : "+m.correct}[m.phase]||m.phase;
+    const label={lobby:"🥋 Écran de lancement — « Lancer » pour commencer", ready:"Prêt — question "+m.qnum, question:"🔴 Scan en cours — Q"+m.qnum, revealed:"Réponse : "+m.correct}[m.phase]||m.phase;
     $("phPhase").textContent=label; $("phCount").textContent=m.answered+"/"+m.total;
     clearInterval(timeIv);
     const tick=()=>{ if(st.phase==="question"){ const l=Math.max(0,st.endsIn-(performance.now()-stAt)); $("phTime").textContent=st.accepting?Math.ceil(l/1000)+" s":"⏰ temps écoulé"; } else $("phTime").textContent=""; };
@@ -1634,7 +1708,7 @@ const Phone = (() => {
   }
   function updateBtns(){
     const ok=conn&&conn.open;
-    $("phLaunch").disabled=!ok||st.phase!=="ready"; $("phReveal").disabled=!ok||st.phase!=="question"; $("phNext").disabled=!ok||st.phase==="question";
+    $("phLaunch").disabled=!ok||(st.phase!=="ready"&&st.phase!=="lobby"); $("phReveal").disabled=!ok||st.phase!=="question"; $("phNext").disabled=!ok||st.phase==="question";
   }
   function cmd(a){ if(conn&&conn.open){ conn.send({type:"cmd",action:a}); navigator.vibrate&&navigator.vibrate(20); } }
   async function startCam(){
