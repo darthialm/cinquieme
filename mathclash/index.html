@@ -860,6 +860,29 @@ const Screen = (() => {
     if (auto){ openSettings(); toast("🔎 CLASSES RETROUVÉES", "dans les anciennes sauvegardes : vérifiez et cliquez sur « Remettre »", 3000); }
   }
   const psJSON2 = x => { try{ return JSON.parse(x); }catch(e){ return null; } };
+  /** Classes déposées dans le dépôt PRIVÉ de la sauvegarde (fichier mathclash-classes.json, jamais sur le site public) :
+      ajoutées ici si elles manquent ou sont vides. Une liste déjà remplie sur l'appareil n'est jamais remplacée. */
+  async function chargerClassesProf(){
+    if (!canSync() || typeof psFetch!=="function") return 0;
+    let doc=null;
+    try{
+      const r=await psFetch(psCfg(), "/contents/mathclash-classes.json"); if (!r.ok) return 0;
+      const j=await r.json(); doc=JSON.parse(decodeURIComponent(escape(atob(String(j.content||"").replace(/\s/g,"")))));
+    }catch(e){ return 0; }
+    let n=0;
+    for (const [nom,c] of Object.entries((doc&&doc.classes)||{})){
+      if (!c || !parseRoster(c.list||"").list.length) continue;
+      if (classes[nom] && parseRoster(classes[nom].list||"").list.length) continue;
+      classes[nom]=Object.assign({belts:{},qnum:1,v:3}, classes[nom]||{}, {list:c.list, upd:1}); n++;
+      if (!cur || !parseRoster((classes[cur]||{}).list||"").list.length) cur=nom;
+    }
+    if (n){
+      store.set(KEY,{settings,classes,cur});
+      if (phase!=="question"){ loadClass(); $("qNum").textContent=qnum; renderMode(); if(!$("settings").classList.contains("hidden")) fillClassSelect(); }
+      syncDirty=true; syncSoon(); toast("📋 CLASSE"+(n>1?"S":"")+" CHARGÉE"+(n>1?"S":""), Object.keys(doc.classes).join(" · "), 2200);
+    }
+    return n;
+  }
   function syncSoon(){ clearTimeout(syncT); syncT=setTimeout(syncNow,3000); }
   /** Une version plus récente est arrivée d'un autre appareil : on la recharge (hors question en cours) */
   function reloadFromStorage(){
@@ -872,7 +895,7 @@ const Screen = (() => {
   }
   function syncStart(){
     if (!canSync()){ $("prof-sync").textContent="☁️ Sauvegarde en ligne : pas encore réglée sur cet appareil. Ouvrez l'Espace professeur avec votre code d'accès (le même que sur le site de 6e), puis revenez ici."; return; }
-    syncNow().then(()=>{ if (!Object.values(classes).some(c=>String(c.list||"").trim())) chercherHistorique(true); });
+    syncNow().then(chargerClassesProf).then(()=>{ if (!Object.values(classes).some(c=>String(c.list||"").trim())) chercherHistorique(true); });
     // toutes les 45 s hors question : envoie ce qui a changé ici ET récupère ce qui a changé ailleurs
     setInterval(()=>{ if (phase!=="question" && document.visibilityState==="visible") syncNow(); }, 45000);
     document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="hidden" && syncDirty) syncNow(); });
@@ -966,8 +989,8 @@ const Screen = (() => {
       MODES[m].reset(); lastDelta={}; save(); renderMode(); };
     $("sTeams").onclick=()=>{ if(!confirm("Tirer au sort de nouvelles équipes (Rouges / Bleus) ?")) return; ms.tug.teams=makeTeams(); save(); renderMode(); $("sTeamsMsg").textContent="✔ Nouvelles équipes tirées au sort."; };
     $("modeChip").onclick=openSettings;
-    $("syncChip").onclick=()=>{ openSettings(); syncNow(); };
-    $("sSyncNow").onclick=()=>syncNow();
+    $("syncChip").onclick=()=>{ openSettings(); syncNow().then(chargerClassesProf); };
+    $("sSyncNow").onclick=()=>syncNow().then(chargerClassesProf);
     $("sHisto").onclick=()=>chercherHistorique(false);
     $("seanceChip").onclick=openSeances; $("seanceClose").onclick=()=>$("seanceModal").classList.add("hidden");
     $("seanceSearch").oninput=renderSeanceList;
