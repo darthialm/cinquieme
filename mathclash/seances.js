@@ -148,6 +148,281 @@
     ]
   });
 
+  /* =================================================================
+     ANGLES — alternes-internes et correspondants (2 droites + 1 sécante)
+     Numérotation des figures : 1 à 4 en A (sur d), 5 à 8 en B (sur d') ;
+     correspondants 1-5, 2-6, 3-7, 4-8 ; alternes-internes 1-7, 2-8.
+     ================================================================= */
+  const PA = (o, petit) => G.fig(G.paralleles(Object.assign({ noms: !petit }, o)), petit ? { petit: true } : {});
+  S({
+    id: "angles-alternes-correspondants",
+    chapitre: "Angles",
+    titre: "Angles alternes-internes et correspondants",
+    mots: "N7 séance 2 alternes internes correspondants sécante parallèles droites",
+    questions: [
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ arcs: [{ n: 1, color: 0 }, { n: 5, color: 0 }] }),
+        choix: ["correspondants", "alternes-internes", "opposés par le sommet", "adjacents"], bonne: 0,
+        sol: "Ils sont <b>du même côté</b> de la sécante (t) et <b>à la même place</b> par rapport à chaque droite (au-dessus) : ils sont <b>correspondants</b>."
+      },
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ arcs: [{ n: 1, color: 0 }, { n: 7, color: 1 }] }),
+        choix: ["alternes-internes", "correspondants", "opposés par le sommet", "adjacents"], bonne: 0,
+        sol: "Ils sont <b>de part et d'autre</b> de la sécante (alternes) et <b>entre</b> les deux droites (internes) : ils sont <b>alternes-internes</b>."
+      },
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ secante: 70, arcs: [{ n: 4, color: 0 }, { n: 8, color: 1 }] }),
+        choix: ["correspondants", "alternes-internes", "opposés par le sommet", "supplémentaires"], bonne: 0,
+        sol: "Même côté de (t), même place (en dessous de chaque droite) : <b>correspondants</b>."
+      },
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ secante: 55, arcs: [{ n: 2, color: 0 }, { n: 8, color: 1 }] }),
+        choix: ["alternes-internes", "correspondants", "adjacents", "opposés par le sommet"], bonne: 0,
+        sol: "De part et d'autre de (t), et tous les deux entre (d) et (d') : <b>alternes-internes</b>."
+      },
+      {
+        q: "Attention au piège ! Les deux angles colorés sont…",
+        fig: PA({ arcs: [{ n: 1, color: 0 }, { n: 3, color: 1 }] }),
+        choix: ["opposés par le sommet", "alternes-internes", "correspondants", "adjacents"], bonne: 0,
+        sol: "Ils ont le <b>même sommet</b> A : ce ne sont pas des angles « entre deux droites ». Ils sont <b>opposés par le sommet</b>."
+      },
+      {
+        q: "Quel angle est <b>correspondant</b> à l'angle 2 ?",
+        fig: PA({ secante: 60, numeros: true }),
+        choix: ["6", "8", "4", "5"], bonne: 0,
+        sol: "L'angle 2 est au-dessus de (d), à gauche de (t). Son correspondant est à la même place autour de B : l'angle <b>6</b>."
+      },
+      {
+        q: "Quel angle est <b>alterne-interne</b> avec l'angle 1 ?",
+        fig: PA({ secante: 60, numeros: true }),
+        choix: ["7", "5", "3", "8"], bonne: 0,
+        sol: "L'angle 1 est entre les droites, à droite de (t). Son alterne-interne est entre les droites, <b>de l'autre côté</b> de (t) : l'angle <b>7</b>."
+      },
+      {
+        q: "Quel angle est <b>correspondant</b> à l'angle 4 ?",
+        fig: PA({ secante: 60, numeros: true }),
+        choix: ["8", "6", "2", "7"], bonne: 0,
+        sol: "L'angle 4 est sous (d), à droite de (t) ; son correspondant est sous (d'), à droite de (t) : l'angle <b>8</b>."
+      },
+      {
+        q: "(d) et (d') sont parallèles. Combien mesure l'angle marqué « ? » ?",
+        fig: PA({ secante: 65, parallele: true, arcs: [{ n: 1, label: "65°", color: 0 }, { n: 5, label: "?", color: 1 }] }),
+        choix: ["65°", "115°", "25°", "130°"], bonne: 0,
+        sol: "Les angles sont <b>correspondants</b> et les droites sont <b>parallèles</b> : ils ont la même mesure, <b>65°</b>."
+      },
+      {
+        q: "(d) et (d') sont parallèles. Combien mesure l'angle marqué « ? » ?",
+        fig: PA({ secante: 70, parallele: true, arcs: [{ n: 2, label: "110°", color: 0 }, { n: 8, label: "?", color: 1 }] }),
+        choix: ["110°", "70°", "20°", "250°"], bonne: 0,
+        sol: "Les angles sont <b>alternes-internes</b> et les droites sont <b>parallèles</b> : ils sont égaux, <b>110°</b>."
+      },
+      {
+        q: "Ici, (d) et (d') <b>ne sont pas</b> parallèles. Les angles colorés sont-ils correspondants ?",
+        fig: PA({ secante: 60, pente2: -9, arcs: [{ n: 1, color: 0 }, { n: 5, color: 1 }] }),
+        choix: ["Oui", "Non, car les droites ne sont pas parallèles", "Non, ils sont alternes-internes", "Non, ils sont opposés par le sommet"], bonne: 0, ordre: true,
+        sol: "<b>Oui</b> : « correspondants » ne dépend que de la <b>position</b> des angles. Les droites n'ont pas besoin d'être parallèles."
+      },
+      {
+        q: "(d) et (d') ne sont pas parallèles. L'angle marqué « ? » mesure-t-il 60° ?",
+        fig: PA({ secante: 60, pente2: -9, arcs: [{ n: 1, label: "60°", color: 0 }, { n: 5, label: "?", color: 1 }] }),
+        choix: ["Non, rien ne le garantit : les droites ne sont pas parallèles", "Oui, car les angles sont correspondants", "Oui, car les angles sont alternes-internes", "Non, il mesure forcément 120°"], bonne: 0, ordre: true,
+        sol: "Des angles correspondants ne sont égaux <b>que si les droites sont parallèles</b>. Ici, il mesure 69° : il n'est pas égal à 60°."
+      },
+      {
+        q: "Les droites (d) et (d') sont-elles parallèles ?",
+        fig: PA({ secante: 70, pente2: -5, arcs: [{ n: 1, label: "70°", color: 0 }, { n: 7, label: "75°", color: 1 }] }),
+        choix: ["Non : les angles alternes-internes ne sont pas égaux", "Oui : les angles sont alternes-internes", "Oui : les angles sont presque égaux", "On ne peut pas savoir"], bonne: 0, ordre: true,
+        sol: "Si les droites étaient parallèles, ces angles alternes-internes seraient égaux. 70° ≠ 75° : les droites <b>ne sont pas parallèles</b>."
+      },
+      {
+        q: "Les droites (d) et (d') sont-elles parallèles ?",
+        fig: PA({ secante: 58, arcs: [{ n: 1, label: "58°", color: 0 }, { n: 7, label: "58°", color: 1 }] }),
+        choix: ["Oui : les angles alternes-internes sont égaux", "Non : il faudrait des angles correspondants", "On ne peut pas savoir sans règle", "Non : 58° n'est pas un angle droit"], bonne: 0, ordre: true,
+        sol: "Propriété du cours : si deux angles alternes-internes sont <b>égaux</b>, alors les droites sont <b>parallèles</b>."
+      }
+    ]
+  });
+
+  /* =================================================================
+     ANGLES — tous réunis : adjacents, opposés, complémentaires,
+     supplémentaires, alternes-internes, correspondants
+     ================================================================= */
+  S({
+    id: "angles-tous-reunis",
+    chapitre: "Angles",
+    titre: "Angles : tous réunis (adjacents, opposés, complémentaires, supplémentaires, alternes-internes, correspondants)",
+    mots: "révision évaluation angles adjacents opposés complémentaires supplémentaires alternes internes correspondants mélange",
+    questions: [
+      {
+        q: "Les angles 1 et 2 sont…",
+        fig: G.fig(G.secantes({ angle: 55, arcs: [{ n: 1, label: "1", color: 0 }, { n: 2, label: "2", color: 1 }] })),
+        choix: ["adjacents et supplémentaires", "opposés par le sommet", "alternes-internes", "adjacents et complémentaires"], bonne: 0,
+        sol: "Même sommet, un côté commun, de part et d'autre : <b>adjacents</b>. Ensemble, ils forment un angle plat : <b>supplémentaires</b>."
+      },
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ secante: 66, arcs: [{ n: 2, color: 0 }, { n: 6, color: 1 }] }),
+        choix: ["correspondants", "alternes-internes", "opposés par le sommet", "adjacents"], bonne: 0,
+        sol: "Même côté de la sécante, même place par rapport à chaque droite : <b>correspondants</b>."
+      },
+      {
+        q: "Les angles xÔy et yÔz sont…",
+        fig: G.fig(G.angles({ sommet: "O", rayons: [{ deg: 0, nom: "x" }, { deg: 35, nom: "y" }, { deg: 90, nom: "z" }], droit: { deg: 0 },
+          arcs: [{ de: 0, a: 35, label: "35°", color: 0, r: 52 }, { de: 35, a: 90, label: "55°", color: 1, r: 52 }] })),
+        choix: ["adjacents et complémentaires", "adjacents et supplémentaires", "opposés par le sommet", "correspondants"], bonne: 0,
+        sol: "Côté commun [Oy), de part et d'autre : <b>adjacents</b>. 35° + 55° = 90° : <b>complémentaires</b>."
+      },
+      {
+        q: "Les deux angles colorés sont…",
+        fig: PA({ secante: 58, arcs: [{ n: 1, color: 0 }, { n: 7, color: 1 }] }),
+        choix: ["alternes-internes", "correspondants", "adjacents", "opposés par le sommet"], bonne: 0,
+        sol: "De part et d'autre de la sécante et entre les deux droites : <b>alternes-internes</b>."
+      },
+      {
+        q: "Sur quelle figure les angles colorés sont-ils <b>alternes-internes</b> ?",
+        choix: [
+          PA({ arcs: [{ n: 1, color: 0 }, { n: 7, color: 1 }] }, true),
+          PA({ arcs: [{ n: 1, color: 0 }, { n: 5, color: 1 }] }, true),
+          PA({ arcs: [{ n: 1, color: 0 }, { n: 3, color: 1 }] }, true),
+          PA({ arcs: [{ n: 1, color: 0 }, { n: 6, color: 1 }] }, true)
+        ], bonne: 0,
+        sol: "Alternes-internes : de part et d'autre de la sécante, <b>entre</b> les deux droites. Les autres : correspondants, opposés par le sommet, et deux angles qui ne sont ni l'un ni l'autre."
+      },
+      {
+        q: "Sur quelle figure les angles colorés sont-ils <b>correspondants</b> ?",
+        choix: [
+          PA({ secante: 70, arcs: [{ n: 4, color: 0 }, { n: 8, color: 1 }] }, true),
+          PA({ secante: 70, arcs: [{ n: 2, color: 0 }, { n: 8, color: 1 }] }, true),
+          PA({ secante: 70, arcs: [{ n: 2, color: 0 }, { n: 4, color: 1 }] }, true),
+          PA({ secante: 70, arcs: [{ n: 4, color: 0 }, { n: 7, color: 1 }] }, true)
+        ], bonne: 0,
+        sol: "Correspondants : même côté de la sécante, même place par rapport à chaque droite (ici : en dessous, à droite)."
+      },
+      {
+        q: "Deux angles adjacents qui forment ensemble un angle plat sont…",
+        choix: ["supplémentaires", "complémentaires", "opposés par le sommet", "alternes-internes"], bonne: 0,
+        sol: "Un angle plat mesure 180° : ils sont <b>supplémentaires</b>."
+      },
+      {
+        q: "(d) // (d'). Combien mesure l'angle marqué « ? » ? (deux étapes !)",
+        fig: PA({ secante: 48, parallele: true, arcs: [{ n: 1, label: "48°", color: 0 }, { n: 6, label: "?", color: 1 }] }),
+        choix: ["132°", "48°", "42°", "228°"], bonne: 0,
+        sol: "L'angle correspondant à 48°, en B, mesure aussi 48° (droites parallèles). L'angle « ? » lui est adjacent sur la droite (d') : 180° − 48° = <b>132°</b>."
+      },
+      {
+        q: "Deux droites sécantes. Combien mesure l'angle marqué « ? » ?",
+        fig: G.fig(G.secantes({ angle: 75, arcs: [{ n: 1, label: "75°", color: 0 }, { n: 4, label: "?", color: 1 }] })),
+        choix: ["105°", "75°", "15°", "285°"], bonne: 0,
+        sol: "Les deux angles sont adjacents et forment un angle plat : 180° − 75° = <b>105°</b>."
+      },
+      {
+        q: "(d) // (d'). Combien mesure l'angle marqué « ? » ?",
+        fig: PA({ secante: 56, parallele: true, arcs: [{ n: 5, label: "56°", color: 0 }, { n: 2, label: "?", color: 1 }] }),
+        choix: ["124°", "56°", "34°", "236°"], bonne: 0,
+        sol: "Correspondant de 56° en A : l'angle 1 mesure 56° (parallèles). L'angle « ? » lui est adjacent sur (d) : 180° − 56° = <b>124°</b>."
+      },
+      {
+        q: "Vrai ou faux ? Deux angles alternes-internes sont <b>toujours</b> égaux.",
+        choix: ["Vrai", "Faux"], bonne: 1, ordre: true,
+        sol: "<b>Faux</b> : ils sont égaux <b>seulement si les droites sont parallèles</b>."
+      },
+      {
+        q: "Deux angles complémentaires : l'un mesure 37°. L'autre mesure…",
+        choix: ["53°", "143°", "63°", "323°"], bonne: 0,
+        sol: "Complémentaires : la somme fait 90°. 90° − 37° = <b>53°</b>."
+      }
+    ]
+  });
+
+  /* =================================================================
+     LA RÉCIPROQUE EST-ELLE VRAIE ? (logique, avec des phrases drôles)
+     ================================================================= */
+  const VF = ["Vraie", "Fausse"];
+  const reci = (dir, rec) => `Phrase vraie : « ${dir} »<br>Sa réciproque : <b>« ${rec} »</b><br>La réciproque est-elle vraie ?`;
+  S({
+    id: "reciproque",
+    chapitre: "Angles",
+    titre: "La réciproque est-elle vraie ?",
+    mots: "réciproque si alors logique contre-exemple propriété parallèles angles",
+    questions: [
+      {
+        q: "« S'il pleut, alors le sol est mouillé. » Quelle est sa <b>réciproque</b> ?",
+        choix: ["Si le sol est mouillé, alors il pleut.", "S'il ne pleut pas, alors le sol n'est pas mouillé.", "Si le sol n'est pas mouillé, alors il ne pleut pas.", "S'il pleut, alors le sol est sec."], bonne: 0,
+        sol: "La réciproque de « Si <b>A</b>, alors <b>B</b> » est « Si <b>B</b>, alors <b>A</b> » : on échange les deux parties."
+      },
+      {
+        q: reci("S'il pleut, alors le sol est mouillé.", "Si le sol est mouillé, alors il pleut."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : le sol peut être mouillé parce qu'on arrose le jardin, ou parce que quelqu'un a renversé un seau d'eau !"
+      },
+      {
+        q: reci("Si un animal est un chat, alors il a quatre pattes.", "Si un animal a quatre pattes, alors c'est un chat."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : il suffit d'un <b>contre-exemple</b>…"
+      },
+      {
+        q: "Quel <b>contre-exemple</b> prouve que « Si un animal a quatre pattes, alors c'est un chat » est fausse ?",
+        choix: ["un chien", "un chat noir", "un chat à trois pattes", "une poule"], bonne: 0,
+        sol: "Un chien a quatre pattes et ce n'est pas un chat. (Le chat à trois pattes ne contredit pas la phrase : il n'a pas quatre pattes. La poule non plus !)"
+      },
+      {
+        q: reci("Si quelqu'un est un vampire, alors il déteste l'ail.", "Si quelqu'un déteste l'ail, alors c'est un vampire."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b>, heureusement : on peut détester l'ail sans être un vampire !"
+      },
+      {
+        q: reci("Si on est le 25 décembre, alors c'est le jour de Noël.", "Si c'est le jour de Noël, alors on est le 25 décembre."),
+        choix: VF, bonne: 0, ordre: true,
+        sol: "<b>Vraie</b> : ici, les deux phrases disent la même chose dans les deux sens."
+      },
+      {
+        q: reci("Si quelqu'un est ceinture noire de judo, alors il a fait du judo.", "Si quelqu'un a fait du judo, alors il est ceinture noire."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : on peut faire du judo et être ceinture blanche, jaune, verte… comme dans MathClash !"
+      },
+      {
+        q: reci("Si une figure est un carré, alors elle a quatre côtés.", "Si une figure a quatre côtés, alors c'est un carré."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : un rectangle de 2 cm sur 5 cm a quatre côtés, et ce n'est pas un carré."
+      },
+      {
+        q: reci("Si deux droites sont parallèles, alors les angles alternes-internes qu'elles forment avec une sécante sont égaux.", "Si deux angles alternes-internes sont égaux, alors les droites sont parallèles."),
+        choix: VF, bonne: 0, ordre: true,
+        sol: "<b>Vraie</b> : c'est une propriété du cours (elle sert à prouver que deux droites sont parallèles)."
+      },
+      {
+        q: reci("Si deux angles sont opposés par le sommet, alors ils ont la même mesure.", "Si deux angles ont la même mesure, alors ils sont opposés par le sommet."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : deux angles de 40° peuvent être n'importe où, sans sommet commun." + G.fig([...G.angles({ rayons: [{ deg: 0, long: 70 }, { deg: 40, long: 70 }], arcs: [{ de: 0, a: 40, label: "40°", color: 0, r: 34 }] }),
+          ...G.angles({ O: [150, 10], rayons: [{ deg: 90, long: 70 }, { deg: 130, long: 70 }], arcs: [{ de: 90, a: 130, label: "40°", color: 1, r: 34 }] })])
+      },
+      {
+        q: reci("Si un triangle est équilatéral, alors ses trois angles mesurent 60°.", "Si les trois angles d'un triangle mesurent 60°, alors il est équilatéral."),
+        choix: VF, bonne: 0, ordre: true,
+        sol: "<b>Vraie</b> : un triangle qui a trois angles égaux a aussi trois côtés égaux."
+      },
+      {
+        q: reci("Si un nombre est divisible par 4, alors il est pair.", "Si un nombre est pair, alors il est divisible par 4."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : 6 est pair, mais 6 n'est pas divisible par 4."
+      },
+      {
+        q: reci("Si deux angles sont complémentaires, alors ils sont aigus.", "Si deux angles sont aigus, alors ils sont complémentaires."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : 30° et 40° sont aigus, mais 30° + 40° = 70°, pas 90°."
+      },
+      {
+        q: reci("Si j'habite à Marseille, alors j'habite en France.", "Si j'habite en France, alors j'habite à Marseille."),
+        choix: VF, bonne: 1, ordre: true,
+        sol: "<b>Fausse</b> : on peut habiter en France à Lille, à Brest, à Lyon…"
+      }
+    ]
+  });
+
   /* ---------- Vérification du format (résultat dans la console et dans le sélecteur) ---------- */
   window.MC_verifierSeances = function () {
     const err = [], ids = new Set();
