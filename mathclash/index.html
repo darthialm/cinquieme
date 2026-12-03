@@ -828,20 +828,34 @@ const Screen = (() => {
     if (typeof psHistorique!=="function" || !canSync()){ if(!auto) box.textContent="La sauvegarde en ligne n'est pas réglée sur cet appareil."; return; }
     if (!auto) box.textContent="Recherche dans les anciennes sauvegardes…";
     let vers=[]; try{ vers=await psHistorique(40); }catch(e){ if(!auto) box.textContent="Recherche impossible : "+e.message; return; }
-    const found={};
-    for (const v of vers){ // du plus récent au plus ancien : on garde la version la plus récente non vide de chaque classe
-      const d=psJSON2(v.keys["revisions5e-plickers"]); if(!d||!d.classes) continue;
+    const found={}; let avecMC=0;
+    for (const v of vers){ // du plus récent au plus ancien : pour chaque classe, la version la plus récente non vide
+      const d=psJSON2(v.keys["revisions5e-plickers"]); if(!d||!d.classes) continue; avecMC++;
       for (const [n,c] of Object.entries(d.classes)){ const nb=parseRoster(c.list||"").list.length; if(nb && !found[n]) found[n]={c, nb, date:v.date}; }
     }
-    const manque=Object.entries(found).filter(([n])=>!classes[n] || !parseRoster(classes[n].list||"").list.length);
-    if (!manque.length){ if(!auto) box.textContent=Object.keys(found).length ? "✔ Toutes les classes trouvées dans l'historique sont déjà sur cet appareil." : "Aucune classe MathClash dans les anciennes sauvegardes."; return; }
-    box.innerHTML=`<b>Classes retrouvées dans les anciennes sauvegardes :</b>`+manque.map(([n,x])=>`<label class="histo-row"><input type="checkbox" checked data-n="${esc(n)}"> ${esc(n)} — ${x.nb} élève${x.nb>1?"s":""} <small style="color:var(--mut)">(sauvegarde du ${new Date(x.date).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})})</small></label>`).join("")
-      +`<button id="sHistoOk" type="button" class="btn-ok" style="margin-top:6px">Remettre ces classes</button>`;
+    const nbIci = n => classes[n] ? parseRoster(classes[n].list||"").list.length : 0;
+    const quand = d => new Date(d).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    const ici = Object.keys(classes).map(n=>`${esc(n)} (${nbIci(n)} élève${nbIci(n)>1?"s":""})`).join(" · ") || "aucune";
+    const entete = `<div style="color:var(--mut)">${vers.length} sauvegarde${vers.length>1?"s":""} lue${vers.length>1?"s":""}, dont ${avecMC} avec des classes MathClash.<br>Sur cet appareil : ${ici}</div>`;
+    const tout=Object.entries(found).sort((a,b)=>a[0].localeCompare(b[0],"fr"));
+    if (!tout.length){
+      if(!auto) box.innerHTML=entete+`<p style="margin:6px 0 0">Aucune classe MathClash dans les sauvegardes en ligne : elle n'a sans doute jamais été envoyée depuis l'autre appareil. Ouvrez MathClash sur cet autre appareil : si son voyant ☁️ est rouge, réglez sa sauvegarde (Espace professeur, code d'accès) et elle partira en ligne.</p>`;
+      return;
+    }
+    const manque=tout.filter(([n])=>!nbIci(n));
+    if (auto && !manque.length) return;
+    box.innerHTML=entete+`<b>Classes trouvées dans les sauvegardes en ligne :</b>`+tout.map(([n,x])=>{
+      const k=nbIci(n), etat = !k ? `<b style="color:var(--warn)">absente ici</b>` : `déjà ici (${k} élève${k>1?"s":""})`;
+      return `<label class="histo-row"><input type="checkbox" ${!k?"checked":""} data-n="${esc(n)}"> <span><b>${esc(n)}</b> — ${x.nb} élève${x.nb>1?"s":""} · ${etat} <small style="color:var(--mut)">(sauvegarde du ${quand(x.date)})</small></span></label>`; }).join("")
+      +`<button id="sHistoOk" type="button" class="btn-ok" style="margin-top:6px">Remettre les classes cochées</button>
+        <div style="color:var(--mut);font-size:.8rem">Une classe déjà présente ici est remise sous un autre nom (« … (sauvegarde) ») : rien n'est écrasé.</div>`;
     $("sHistoOk").onclick=()=>{
       keepListText(); let k=0;
-      box.querySelectorAll("input:checked").forEach(i=>{ const x=found[i.dataset.n]; if(!x) return; classes[i.dataset.n]=Object.assign({}, x.c, {upd:Date.now()}); if(!cur||!parseRoster((classes[cur]||{}).list||"").list.length) cur=i.dataset.n; k++; });
+      box.querySelectorAll("input:checked").forEach(i=>{ const x=found[i.dataset.n]; if(!x) return;
+        const nom = nbIci(i.dataset.n) ? i.dataset.n+" (sauvegarde)" : i.dataset.n;
+        classes[nom]=Object.assign({}, x.c, {upd:Date.now()}); if(!cur||!nbIci(cur)) cur=nom; k++; });
       store.set(KEY,{settings,classes,cur}); loadClass(); fillClassSelect(); renderMode(); $("qNum").textContent=qnum; save(); syncSoon();
-      box.textContent=`✔ ${k} classe${k>1?"s":""} remise${k>1?"s":""} ; elle${k>1?"s":""} vont être renvoyée${k>1?"s":""} dans la sauvegarde en ligne.`;
+      box.textContent=`✔ ${k} classe${k>1?"s":""} remise${k>1?"s":""} ; elle${k>1?"s":""} ${k>1?"vont":"va"} être renvoyée${k>1?"s":""} dans la sauvegarde en ligne.`;
     };
     if (auto){ openSettings(); toast("🔎 CLASSES RETROUVÉES", "dans les anciennes sauvegardes : vérifiez et cliquez sur « Remettre »", 3000); }
   }
