@@ -5,6 +5,7 @@ Quatre chapitres s'ajoutent : **4 Proportionnalité · 5 Angles · 6 Fractions (
 Ils sont **fermés aux élèves par défaut** : c'est toi qui décides quand les ouvrir.
 
 ## Ce qu'il faut déposer dans le dépôt GitHub de 5e (tout à la racine, sans dossier)
+Le dossier `site 5eme` est relié au dépôt `darthialm/cinquieme` (git, comme le site de 6e) : mettre en ligne = commit + push des fichiers modifiés. `sources/` n'est pas envoyé (`.gitignore`).
 - Le site : `index.html`, `script.js`, `style.css`, `chapitres-5e.js`, `chapitres-5e.css`, `espace-prof.js`, `controles-5e.js`, `devoir-5e.js`, `qrcode.js`, `reglages.js`, `ouverture.js`, `classeur.html`, `jeux.js`, `acces.json`
 - Les dossiers `jeu-fractions/` (3 fichiers) et `jeux-img/` (4 images) : les jeux repris du site de 6e
 - Le dossier `resultats/` est créé tout seul par le bouton « 🌐 Mettre les résultats en ligne »

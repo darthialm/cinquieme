@@ -46,6 +46,14 @@ Après la correction, le professeur colle les lignes dans « Résultats » (Espa
 « 🌐 Mettre les résultats en ligne » : `resultats/ID.json` dans le dépôt public `darthialm/cinquieme` (codes anonymes,
 aucun nom). L'élève scanne le QR de sa copie (`#/m/ABC-07`) ou tape son code sur `#/m`.
 
+## Mettre en ligne
+
+Les deux dossiers `site 6eme` et `site 5eme` sont reliés à leur dépôt GitHub (`darthialm/sixieme`, `darthialm/cinquieme`,
+publiés par GitHub Pages). Mettre en ligne = `git pull` (le bouton « Mettre les résultats en ligne » écrit directement
+dans le dépôt), puis `git add` des seuls fichiers du travail fait, `git commit`, `git push`. Regarder `git status` avant :
+ne pas envoyer les fichiers d'un autre travail en cours. Ajouter une entrée en tête de `MISE-A-JOUR.txt`. Vérifier
+ensuite sur darthialm.github.io (1 à 2 minutes).
+
 ## Jeux (solo + duel sur tablette)
 
 - `jeux-commun/moteur.js` et `moteur.css` (questions, pavés, écran coupé gauche/droite, `Moteur.match` pour les duels au
