@@ -1,3 +1,24 @@
+MISE À JOUR 2026-12-06 : Le Vitrail (rappel de 6e : angles et triangles)
+
+À DÉPOSER : index.html, suivi.js, jeu-vitrail/ (index.html, jeu.js, jeu.css), jeux-img/vitrail.svg
+
+- Chapitre Triangles : nouvelle page « 🎮 Le Vitrail », le jeu du site de 6e en rappel (tout ouvert d'emblée,
+  onglet « Les lancettes » d'abord : somme des angles du triangle, triangles particuliers ; « Les rosaces » à côté).
+- suivi.js : même fichier que le site de 6e (progression u5e-vitrail ajoutée).
+
+=========================================================
+MISE À JOUR 2026-12-03.5 : MathClash, écran de lancement (absents) et séances toujours à jour
+
+À DÉPOSER (dans le dépôt du site de 5e, à la racine) :
+  README.md, mathclash/index.html
+
+- Écran de lancement avant la 1re question (et bouton 👥) : mode de jeu, séance, élèves présents / absents.
+  Les absents ne gagnent ni ne perdent rien et ne comptent pas dans les pourcentages ; une carte scannée remet
+  l'élève présent ; absents gardés pour la journée. La partie reprend à la question suivante de la séance.
+- figures.js et seances.js sont toujours rechargés (une tablette gardait l'ancienne liste de séances en cache).
+
+=========================================================
+
 MISE À JOUR 2026-12-02.5 : cours d'Angles en page blanche sur tablette
 
 À DÉPOSER (à la racine du site) : cours-eleve-Angles.pdf, cours-prof-Angles.pdf, fiche-angles-relations.pdf,
