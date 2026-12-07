@@ -342,6 +342,20 @@ function download(name, text, type = 'text/plain') {
 }
 
 /* ---------- Résultats collés et étiquettes ---------- */
+/** Ce que « 📊 Envoyer au suivi » envoie pour un contrôle, à partir des résultats enregistrés avec lui (c.res) :
+    les copies dont toutes les compétences ont un niveau. Sert au bouton d'un contrôle et à « Envoyer tous les contrôles ». */
+function ctlSuiviPayload(c) {
+  const res = parseCtlResults(c.res?.txt || '', c), ed = c.res?.ed || {};
+  const rows = (c.s || []).map(([name], i) => {
+    const n = i + 1, r = res[n] || { lv: [], bits: [] }, e = ed[n] || {};
+    return { n, name, lv: c.k.map((_, ci) => e[ci] || r.lv[ci] || ''), bits: r.bits };
+  });
+  return {
+    niveau: '5', id: c.id, titre: c.t || '', date: c.d || Date.now(), classe: c.c || '', keys: c.k, chs: c.k.map((k) => (GENS[k] && GENS[k].ch) || null),
+    labels: c.k.map((k) => (GENS[k] && GENS[k].label) || null),
+    copies: rows.filter((r) => r.lv.every(Boolean)).map((r) => ({ n: r.n, name: r.name, lv: r.lv, bits: r.bits, lien: retourURL(c, r.n, r.lv, r.bits) })),
+  };
+}
 function parseCtlResults(text, c) {
   const res = {};
   for (const line of String(text).split(/\r?\n/)) {
@@ -507,6 +521,7 @@ function setupControles() {
     <label for="ctl-res"><b>Résultats</b> (colle la réponse de Claude, ou tape : <code>CODE C1=TB C2=MF…</code>) :</label>
     <textarea id="ctl-res" rows="4"></textarea>
     <div id="ctl-table"></div>
+    ${window.Suivi ? `<div class="ctl-suivi-all"><p><button type="button" class="btn" id="ctl-suivi-all-go" title="Range sur le compte de chaque élève tous les contrôles corrigés de cet appareil, même ceux jamais envoyés (renvoyer un contrôle remplace ses lignes)">📊 Envoyer tous les contrôles au suivi</button></p><div id="ctl-suivi-all-st"></div></div>` : ''}
   </div>`;
   const $ = (id) => document.getElementById(id);
   $('ctl-url').textContent = siteURL();
@@ -664,16 +679,29 @@ function setupControles() {
     tb.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { const k = c.id + s.dataset.n; edits[k] = edits[k] || {}; edits[k][s.dataset.ci] = s.value; drawTable(); }));
     $('ctl-print-lbl')?.addEventListener('click', () => printLabels(c, done, Number($('ctl-skip').value)));
     // suivi des élèves : chaque question, juste ou fausse, sur le compte de l'élève (les noms restent sur le serveur du suivi)
-    $('ctl-suivi')?.addEventListener('click', () => Suivi.envoyerControle($('ctl-suivi-st'), {
-      niveau: '5', id: c.id, titre: c.t || '', date: c.d || Date.now(), classe: c.c || '', keys: c.k, chs: c.k.map((k) => (GENS[k] && GENS[k].ch) || null),
-      copies: done.map((r) => ({ n: r.n, name: r.name, lv: r.lv, bits: r.bits, lien: retourURL(c, r.n, r.lv, r.bits) })),
-    }));
+    $('ctl-suivi')?.addEventListener('click', () => Suivi.envoyerControle($('ctl-suivi-st'), ctlSuiviPayload(c)));
     $('ctl-copy').addEventListener('click', async (ev) => {
       const tsv = [['Élève', 'Code', ...c.k.map((k, i) => `C${i + 1} ${GENS[k]?.label || k}`)].join('\t'), ...rows.map((r) => [r.name, ctlCode(c.id, r.n), ...r.lv].join('\t'))].join('\n');
       try { await navigator.clipboard.writeText(tsv); ev.target.textContent = '✔ Copié'; } catch (_) { ev.target.textContent = 'Copie impossible'; }
     });
   }
   $('ctl-pick').addEventListener('change', () => { loadRes(ctlFind($('ctl-pick').value)); drawTable(); });
+  // Tous les contrôles corrigés de cet appareil, du plus ancien au plus récent, l'un après l'autre
+  $('ctl-suivi-all-go')?.addEventListener('click', async (ev) => {
+    const b = ev.currentTarget, box = $('ctl-suivi-all-st');
+    const list = ctlAll().map((c) => ({ c, p: ctlSuiviPayload(c) })).filter((x) => x.p.copies.length).sort((a, z) => (a.c.d || 0) - (z.c.d || 0));
+    if (!list.length) { box.innerHTML = '<p class="small warn">Aucun contrôle corrigé sur cet appareil (il faut des résultats collés dans « Résultats »).</p>'; return; }
+    b.disabled = true;
+    try {
+      box.innerHTML = '<p class="small">⏳ Connexion au suivi…</p>';
+      await Suivi.prof(box, 'prof_trimestres', {});            // demande le code prof du suivi une seule fois
+      box.innerHTML = list.map((x, i) => `<p class="small"><b>${esc(x.c.id)} · ${esc(x.c.t || '')}</b> <span class="muted">${esc(x.c.c || '')}</span> — <span id="ctl-sa-${i}">en attente</span></p>`).join('');
+      let ok = 0;
+      for (let i = 0; i < list.length; i++) { const j = await Suivi.envoyerControle($('ctl-sa-' + i), list[i].p); if (j) ok++; }
+      box.insertAdjacentHTML('beforeend', `<p class="small ok-t">✔ ${ok} contrôle${ok > 1 ? 's' : ''} sur ${list.length} envoyé${ok > 1 ? 's' : ''}. S'il reste des copies à rattacher, choisis l'élève juste au-dessus.</p>`);
+    } catch (e) { box.insertAdjacentHTML('beforeend', `<p class="small warn">⚠ ${esc(e.message)}</p>`); }
+    b.disabled = false;
+  });
   $('ctl-res').addEventListener('input', drawTable);
   fillPick(ctlAll()[0]?.id);
 }
