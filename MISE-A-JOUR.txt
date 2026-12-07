@@ -1,3 +1,10 @@
+MISE À JOUR 2026-12-07.2 : jeux rangés par chapitre
+
+À DÉPOSER : index.html, style.css, script.js
+
+- Page 🎮 Jeux : les jeux sont rangés par chapitre, dans l'ordre des chapitres (un titre « Chapitre n · … » au-dessus
+  de ses jeux), puis « Autres jeux » (jeux hors chapitre).
+
 MISE À JOUR 2026-12-07.1 : envoyer tous les contrôles au suivi d'un coup
 
 À DÉPOSER : index.html, controles-5e.js, suivi.js

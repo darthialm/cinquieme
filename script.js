@@ -2756,12 +2756,16 @@ function renderChapterHome(ch) {
 function renderGamesHub() {
   const pages = [...document.querySelectorAll('.page[data-game][data-game-name]')]
     .map((p) => ({ p, c: CHAPTERS.find((x) => x.id === p.dataset.ch) })).filter((x) => x.p.dataset.ch === '_' || (x.c && !x.c.locked))
-    .sort((a, b) => !a.c - !b.c);
-  document.getElementById('games-hub').innerHTML = pages.map(({ p, c }) => `<a class="game-card" href="${c ? `#/${c.id}/${p.dataset.p}` : `#/jeux/${p.dataset.p}`}">
+;
+  const card = ({ p, c }) => `<a class="game-card" href="${c ? `#/${c.id}/${p.dataset.p}` : `#/jeux/${p.dataset.p}`}">
       <div class="game-thumb">${p.dataset.gameImg ? `<img src="${p.dataset.gameImg}" alt="" loading="lazy">` : '🎮'}</div>
       <div class="game-body"><h2>${p.dataset.gameName}</h2>
       <p>${p.dataset.gameDesc || ''}</p>
-      <span class="stat">Jouer →</span></div></a>`).join('') || '<p class="muted">Aucun jeu n’est ouvert pour l’instant.</p>';
+      <span class="stat">Jouer →</span></div></a>`;
+  // rangés par chapitre (dans l'ordre des chapitres, un titre par chapitre), puis les jeux hors chapitre (révisions de 6e…)
+  const groups = CHAPTERS.map((c) => ({ c, l: pages.filter((x) => x.c === c) })).filter((g) => g.l.length), autres = pages.filter((x) => !x.c);
+  document.getElementById('games-hub').innerHTML = (groups.map((g) => `<h2 class="games-ch"><span class="muted">Chapitre ${g.c.num}</span> · ${g.c.title}</h2>${g.l.map(card).join('')}`).join('')
+    + (autres.length ? `<h2 class="games-ch">${groups.length ? 'Autres jeux' : ''}</h2>${autres.map(card).join('')}` : '')) || '<p class="muted">Aucun jeu n’est ouvert pour l’instant.</p>';
 }
 
 /* =========================================================
