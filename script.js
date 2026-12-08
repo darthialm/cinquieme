@@ -2398,30 +2398,6 @@ function levelPick(gen, level, seen) {
   if (seen) seen.add(c.__key);
   return c;
 }
-/* Chapitres où le bouton « 🤖 Comprendre mon erreur » apparaît (essai : les fractions) */
-const IA_CH = new Set(['fractions', 'fractions2']);
-/* Texte lisible par l'IA : les fractions empilées (F(n, d)) deviennent « n/d » au lieu de « nd » */
-function iaFracs(el) {
-  el.querySelectorAll('.frac').forEach((f) => {
-    const [n, d] = f.children;
-    const p = (e) => { const s = e.textContent.replace(/\s+/g, ' ').trim(); return /[ +−×÷-]/.test(s.replace(/^−/, '')) ? `(${s})` : s; };   // (6 ÷ 6)/(60 ÷ 6)
-    const t = document.createTextNode(n && d ? ` ${p(n)}/${p(d)} ` : f.textContent);
-    if (f.querySelector('mark')) { const m = document.createElement('mark'); m.append(t); f.replaceWith(m); } else f.replaceWith(t);
-  });
-  return el;
-}
-const iaTexte = (html) => { if (!html) return null; const d = document.createElement('div'); d.innerHTML = String(html); return Suivi.texte(iaFracs(d).innerHTML); };
-/* Réponse de l'élève : chaque case remplie (une fraction à deux cases donne « 3/4 ») ; sinon, la réponse du suivi */
-function iaReponse(qEl) {
-  const c = qEl.cloneNode(true), orig = qEl.querySelectorAll('input'), copies = c.querySelectorAll('input');
-  copies.forEach((i, n) => {
-    if (i.type === 'radio' || i.type === 'checkbox' || i.type === 'hidden' || i.type === 'button') return;
-    const m = document.createElement('mark'); m.textContent = orig[n].value.trim() || '(vide)'; i.replaceWith(m);
-  });
-  iaFracs(c);
-  const parts = [...c.querySelectorAll('mark')].filter((m) => !m.parentElement.closest('mark')).map((m) => m.textContent.replace(/\s+/g, ' ').trim());
-  return (parts.length ? parts.join(' | ') : Suivi.reponse(qEl) || '').slice(0, 200);
-}
 const SERIE_N = 8;
 const serieLevel = (i) => (i < 3 ? 1 : i < 6 ? 2 : 3);
 function makeExercise(root, gen, opts = {}) {
@@ -2452,7 +2428,6 @@ function makeExercise(root, gen, opts = {}) {
       <button type="button" class="btn ex-hint">💡 Un indice</button>
       <button type="button" class="btn ex-video" hidden title="Une courte vidéo qui explique cette compétence">▶ Vidéo</button>
       <button type="button" class="btn ex-film">🎬 Voir la construction</button>
-      <button type="button" class="btn ex-ia" hidden>🤖 Comprendre mon erreur</button>
       <button type="button" class="btn ex-next">Question suivante →</button>
     </div>`;
   const $ = (s) => root.querySelector(s);
@@ -2460,8 +2435,14 @@ function makeExercise(root, gen, opts = {}) {
   const bCheck = $('.ex-check'), bNext = $('.ex-next'), bHint = $('.ex-hint'), bFilm = $('.ex-film'), bSay = $('.ex-say');
   const bVid = $('.ex-video'), vidKey = () => cur && (cur.key || opts.key);
   bVid.addEventListener('click', () => { const k = vidKey(); if (window.Videos) Videos.ouvrir(k, GENS[k] && GENS[k].label); });
-  const cEl = $('.ex-count'), sEl = $('.ex-score'), bIa = $('.ex-ia');
-  let restart = null, lastMsg = '';
+  const cEl = $('.ex-count'), sEl = $('.ex-score');
+  let restart = null, lastIaMsg = '';
+  /* Aide de l'IA (ia.js) : « 💬 Une question ? » et, après une erreur, « 🤖 Comprendre mon erreur » */
+  const ia = window.IA ? IA.exercice({ actions: $('.ex-actions'), fb, etat: () => {
+    const k = cur && (cur.key || opts.key);
+    return { ch: (GENS[k] && GENS[k].ch) || opts.ch || null, comp: k || null, q: cur && cur.q, qEl,
+      corr: answered ? lastIaMsg : null, interdit: noHelp, vide: !cur || !!cur.empty };
+  } }) : null;
   const label = () => cur.label || GENS[cur.key || opts.key]?.label || '';
   const helped = () => used > 0 || animSeen || tries > 0;
 
@@ -2498,7 +2479,7 @@ function makeExercise(root, gen, opts = {}) {
     bNext.textContent = cur.empty ? 'Actualiser' : limit ? 'Passer cette question →' : 'Question suivante →';
     bNext.disabled = false;
     if (bSay) bSay.hidden = !!cur.empty;
-    bIa.hidden = true;
+    if (ia) ia.nouvelle();
     hintButton();
     if (cur.mount) cur.mount(qEl);
     bar();
@@ -2535,36 +2516,6 @@ function makeExercise(root, gen, opts = {}) {
     aEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
-  /* Aide de l'IA (serveur de suivi → Mistral) : après une réponse fausse, pour un élève connecté,
-     dans les chapitres de IA_CH. Une seule demande par question ; le serveur limite le nombre par jour. */
-  function iaPossible(k) {
-    const ch = (GENS[k] && GENS[k].ch) || opts.ch;
-    return !limit && !cur.empty && IA_CH.has(ch) && !!(window.Suivi && Suivi.connecte() && Suivi.appel);
-  }
-  function askIa() {
-    const k = cur.key || opts.key, rep = iaReponse(qEl);
-    bIa.disabled = true; bIa.textContent = '🤖 L\'IA réfléchit…';
-    const box = document.createElement('div');
-    box.className = 'hint-box ia-box';
-    Suivi.appel('indice', {
-      ch: (GENS[k] && GENS[k].ch) || opts.ch || null, comp: k || null,
-      q: (iaTexte(cur.q) || '').slice(0, 600),
-      rep: rep1 && rep1 !== rep ? `1er essai : ${rep1} ; 2e essai : ${rep}` : rep,
-      corr: (iaTexte(lastMsg) || '').slice(0, 600),
-    }).then((j) => {
-      box.innerHTML = '<b>🤖 Ce que l\'IA remarque :</b> <span></span><p class="small muted">L\'IA peut se tromper : en cas de doute, demande à ton professeur.</p>';
-      box.querySelector('span').textContent = j.indice;   // texte seul : rien de ce que renvoie l'IA n'est interprété
-    }).catch((e) => {
-      box.innerHTML = '<b>🤖</b> <span></span>';
-      box.querySelector('span').textContent = e.message || 'L\'aide de l\'IA n\'est pas disponible.';
-    }).finally(() => {
-      bIa.hidden = true;
-      fb.appendChild(box);   // sous la correction ; effacé avec elle à la question suivante
-      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-  }
-  bIa.addEventListener('click', askIa);
-
   function check() {
     if (answered || cur.empty) return;
     // 1er essai : si l'erreur est une erreur classique, on la signale et on laisse un 2e essai
@@ -2597,9 +2548,8 @@ function makeExercise(root, gen, opts = {}) {
     fb.className = 'ex-fb ' + (res.ok ? 'ok' : 'ko');
     const head = res.ok ? (h ? '<strong>✔ Bravo, avec un peu d\'aide !</strong> ' : '<strong>✔ Bravo !</strong> ') : '<strong>✘ Pas tout à fait.</strong> ';
     fb.innerHTML = head + res.msg + (w && !limit ? weakNote[w](label()) : '');
-    lastMsg = res.msg;
-    bIa.hidden = res.ok || !iaPossible(k);
-    bIa.disabled = false; bIa.textContent = '🤖 Comprendre mon erreur';
+    lastIaMsg = res.msg;
+    if (ia) ia.verifie(res.ok);
     bCheck.disabled = true;
     filmButton();
     hintButton();
@@ -2614,7 +2564,7 @@ function makeExercise(root, gen, opts = {}) {
       const list = `<ul class="res-list">${history.map((x) => `<li class="${x.ok ? 'ok' : 'ko'}">${x.label}${x.helped ? ' <span class="small muted">(avec aide)</span>' : ''}</li>`).join('')}</ul>`;
       qEl.innerHTML = opts.summary({ good, limit, helpedCount, history }).replace('{{LIST}}', list);
       fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-      bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
+      bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; if (ia) ia.cacher();
       bNext.textContent = opts.restartLabel || 'Recommencer';
       sEl.textContent = ''; cEl.textContent = '';
       restart = () => {
@@ -2639,7 +2589,7 @@ function makeExercise(root, gen, opts = {}) {
       <ul>${history.map((x) => `<li class="${x.ok ? 'ok' : 'ko'}">${x.label}</li>`).join('')}</ul>
       ${weak ? `<p><a class="btn primary" href="#/${opts.ch}/erreurs">Retravailler mes erreurs →</a></p>` : ''}</div>`;
     fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
+    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; if (ia) ia.cacher();
     bNext.textContent = 'Recommencer un contrôle';
     sEl.textContent = ''; cEl.textContent = '';
     restart = () => {
@@ -2662,7 +2612,7 @@ function makeExercise(root, gen, opts = {}) {
       <div class="lvls">${[1, 2, 3].map((L) => `<span><b>Niveau ${L}</b> ${sHist.filter((x) => x.lv === L).map((x) => (x.ok ? (x.h ? '<span class="ok" title="avec aide">✔</span>' : '<span class="ok">✔</span>') : '<span class="ko">✘</span>')).join(' ')}</span>`).join('')}</div>
       ${sans < good ? `<p class="small muted">${good - sans} réussie${good - sans > 1 ? 's' : ''} avec un indice ou un deuxième essai.</p>` : ''}</div>`;
     fb.className = 'ex-fb'; fb.innerHTML = ''; hEl.innerHTML = ''; aEl.innerHTML = '';
-    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; bIa.hidden = true;
+    bCheck.hidden = true; bHint.hidden = true; bFilm.hidden = true; if (ia) ia.cacher();
     bNext.textContent = 'Nouvelle série (8 questions)';
     cEl.textContent = 'Série terminée'; sEl.textContent = '';
     restart = () => { restart = null; count = 0; good = 0; sHist = []; seen = new Set(); render(true); };
