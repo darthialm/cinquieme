@@ -279,3 +279,8 @@ body.print-doc { color: #000; }
 .ctl-sheet .fig5 svg text { fill: #000; }
 .ctl-sheet .fig5 svg .ln, .ctl-sheet .fig5 svg .arc { stroke: #000; }
 .ctl-sheet .fig5 .figcap { color: #444; }
+
+/* Accueil de chapitre : mêmes repères que le site de 6e */
+.tile[href$="/erreurs"] h3::before { content: "📌 "; }
+.tile[href$="/controle"] { border: 2px dashed var(--accent); }
+.tile[href$="/controle"] h3::before { content: "📝 "; }

@@ -3,7 +3,7 @@ const LV = (a, b, c) => { const L = typeof GEN_LEVEL === 'number' ? GEN_LEVEL : 
 'use strict';
 /* =========================================================
    Révisions 5e — chapitres 4 à 7 (suite de l'année)
-   4. Proportionnalité (partie 1)   5. Angles   6. Fractions (partie 2)   7. Divisibilité
+   4. Proportionnalité (partie 1)   5. Angles   6. Divisibilité   7. Fractions (partie 2)
    Ce fichier s'ajoute à script.js : il déclare les exercices dans GENS et les chapitres dans CHAPTERS.
    Chaque exercice : { q, check, hints, remediate }.  __solve / __wrong ne servent qu'aux tests automatiques.
    ========================================================= */
@@ -633,8 +633,8 @@ document.querySelectorAll('[data-pfig]').forEach((el) => { el.innerHTML = FICHE_
 CHAPTERS.push(
   { id: 'proportionnalite', num: 4, title: 'Proportionnalité', symbol: '%', desc: 'Tableaux, coefficient, pourcentages, échelles, vitesses et durées.' },
   { id: 'angles', num: 5, title: 'Angles et parallèles', symbol: '∠', desc: 'Somme des angles d\'un triangle, angles et droites parallèles, angles alternes-internes et correspondants.' },
-  { id: 'fractions2', num: 6, title: 'Fractions (partie 2)', symbol: '⅔', desc: 'Même dénominateur, comparer, encadrer, additionner et soustraire des fractions.' },
-  { id: 'divisibilite', num: 7, title: 'Divisibilité', symbol: '÷', desc: 'Division euclidienne, multiples et diviseurs, critères de divisibilité, nombres premiers.' },
+  { id: 'divisibilite', num: 6, title: 'Divisibilité', symbol: '÷', desc: 'Division euclidienne, multiples et diviseurs, critères de divisibilité, nombres premiers.' },
+  { id: 'fractions2', num: 7, title: 'Fractions (partie 2)', symbol: '⅔', desc: 'Même dénominateur, comparer, encadrer, additionner et soustraire des fractions.' },
 );
 
 Object.assign(GENS, {
@@ -892,7 +892,7 @@ function genAngleParallele() {
 }
 
 /* =========================================================
-   CHAPITRE 6 — FRACTIONS (partie 2)
+   CHAPITRE 7 — FRACTIONS (partie 2)
    ========================================================= */
 const fr = (x) => parse(x);
 const okFrac = (r, i, target) => { const x = val(r, i); if (!x) return null; const ok = eq(x.value, target); markInput(r, i, ok); return ok; };
@@ -1040,7 +1040,7 @@ function genFracProbleme() {
 }
 
 /* =========================================================
-   CHAPITRE 7 — DIVISIBILITÉ
+   CHAPITRE 6 — DIVISIBILITÉ
    ========================================================= */
 function genEuclide() {
   const L = LV(1, 2, 3);

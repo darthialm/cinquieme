@@ -1,3 +1,14 @@
+MISE À JOUR 2026-12-08.1 : accueil des chapitres plus clair, Divisibilité avant Fractions 2
+
+À DÉPOSER : index.html, style.css, script.js, chapitres-5e.js, chapitres-5e.css, classeur.html
+
+- Accueil d'un chapitre : « Ta progression » ne montre plus que les compétences (numérotées, avec leur barre) puis
+  « Faire le point » (Mes erreurs, Contrôle blanc) ; la fiche de cours et les jeux sont à part, dans « Pour réviser
+  autrement ».
+- Divisibilité devient le chapitre 6, Fractions (partie 2) le chapitre 7.
+- Classeur : N8 à N11 = Divisibilité (9 et 10 déc.), évaluation Angles le mer. 16 déc., évaluation Divisibilité le
+  jeu. 17 déc. Fractions 2 passe après les vacances (SEANCES_JANVIER, QUIZ_JANVIER, DEV_JANVIER dans classeur.html).
+
 MISE À JOUR 2026-12-07.2 : jeux rangés par chapitre
 
 À DÉPOSER : index.html, style.css, script.js
