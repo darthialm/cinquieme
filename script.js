@@ -2450,6 +2450,7 @@ function makeExercise(root, gen, opts = {}) {
     <div class="ex-actions">
       <button type="button" class="btn primary ex-check">Vérifier</button>
       <button type="button" class="btn ex-hint">💡 Un indice</button>
+      <button type="button" class="btn ex-video" hidden title="Une courte vidéo qui explique cette compétence">▶ Vidéo</button>
       <button type="button" class="btn ex-film">🎬 Voir la construction</button>
       <button type="button" class="btn ex-ia" hidden>🤖 Comprendre mon erreur</button>
       <button type="button" class="btn ex-next">Question suivante →</button>
@@ -2457,6 +2458,8 @@ function makeExercise(root, gen, opts = {}) {
   const $ = (s) => root.querySelector(s);
   const qEl = $('.ex-q'), fb = $('.ex-fb'), hEl = $('.ex-hints'), aEl = $('.ex-anim');
   const bCheck = $('.ex-check'), bNext = $('.ex-next'), bHint = $('.ex-hint'), bFilm = $('.ex-film'), bSay = $('.ex-say');
+  const bVid = $('.ex-video'), vidKey = () => cur && (cur.key || opts.key);
+  bVid.addEventListener('click', () => { const k = vidKey(); if (window.Videos) Videos.ouvrir(k, GENS[k] && GENS[k].label); });
   const cEl = $('.ex-count'), sEl = $('.ex-score'), bIa = $('.ex-ia');
   let restart = null, lastMsg = '';
   const label = () => cur.label || GENS[cur.key || opts.key]?.label || '';
@@ -2477,6 +2480,7 @@ function makeExercise(root, gen, opts = {}) {
     bHint.hidden = noHelp || !n || answered || !!cur.empty;
     bHint.disabled = used >= n;
     bHint.textContent = used === 0 ? `💡 Un indice (${n})` : used < n ? `💡 Indice suivant (${used + 1}/${n})` : '💡 Plus d\'indice';
+    bVid.hidden = noHelp || !!cur.empty || !(window.Videos && Videos.a(vidKey()));
   }
 
   function render(focus) {
