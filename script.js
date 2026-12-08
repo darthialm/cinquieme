@@ -969,7 +969,8 @@ function createBoard(host, opts = {}) {
       <button type="button" class="tool" data-a="clear">✕<span>Effacer</span></button>
     </div>
     <div class="geo-names"></div>
-    <div class="geo-status"><span class="geo-msg"></span><span class="geo-read"></span><span class="geo-adj" hidden><button type="button" data-d="-1" aria-label="Diminuer">−</button><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="geo-full" data-full="1" hidden>⭘ Tour complet</button></span></div>
+    <div class="geo-status"><span class="geo-msg"></span><span class="geo-read"></span><span class="geo-adj" hidden><button type="button" data-d="-1" aria-label="Diminuer">−</button><button type="button" data-d="1" aria-label="Augmenter">+</button><button type="button" class="geo-full" data-full="1" hidden>⭘ Tour complet</button></span><button type="button" class="geo-note" hidden>📌 Noter</button></div>
+    <div class="geo-notes"><span class="gn-t">📝 Mes mesures :</span><span class="gn-list"></span><input class="gn-in" type="text" inputmode="decimal" autocomplete="off" placeholder="Note une mesure ou un calcul, puis Entrée" aria-label="Mes mesures : note une mesure ou un calcul"></div>
     <div class="geo-wrap"><svg class="geo-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Feuille de construction">
       <g class="g-grid"></g><g class="g-objs"></g><g class="g-prev"></g><g class="g-pts"></g></svg></div>
   </div>`;
@@ -978,6 +979,7 @@ function createBoard(host, opts = {}) {
   const elMsg = host.querySelector('.geo-msg'), elRead = host.querySelector('.geo-read'), elAdj = host.querySelector('.geo-adj');
   const elFull = host.querySelector('.geo-full');
   const elNames = host.querySelector('.geo-names');
+  const elNote = host.querySelector('.geo-note'), elNList = host.querySelector('.gn-list'), elNIn = host.querySelector('.gn-in');
 
   // quadrillage léger (1 cm)
   let grid = '';
@@ -1048,7 +1050,9 @@ function createBoard(host, opts = {}) {
     }
     return out.filter((p) => p.x > -0.01 && p.y > -0.01 && p.x < W + 0.01 && p.y < H + 0.01);
   }
-  const th = () => { const m = svg.getScreenCTM(); return 16 / (m ? m.a : 40); };
+  // aimant : 16 px à la souris, plus large au doigt (le doigt cache le point qu'il vise)
+  let touch = false;
+  const th = () => { const m = svg.getScreenCTM(); return (touch ? 26 : 16) / (m && m.a ? m.a : 40); };
   function snap(p, o = {}) {
     const T = th();
     let best = null, bd = T;
@@ -1147,7 +1151,7 @@ function createBoard(host, opts = {}) {
     st.step = 0; st.tmp = {};
   }
   function setTool(t) {
-    cancel(); st.tool = t; st.adj = null;
+    cancel(); st.tool = t; st.adj = null; st.meas = null;
     host.querySelectorAll('.tool[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
     svg.classList.toggle('panning', t === 'pan');
     help(); render();
@@ -1158,7 +1162,7 @@ function createBoard(host, opts = {}) {
   }
 
   function handle(p) {
-    const t = st.tool;
+    const t = st.tool; st.meas = null;
     if (!HELP[t]) { msg('Choisis d\'abord ton instrument dans la barre.', true); return; }
     if (t === 'point') {
       const s = snap(p);
@@ -1169,6 +1173,11 @@ function createBoard(host, opts = {}) {
       if (st.step === 0) { st.tmp = { created: [] }; st.tmp.a = startPoint(snap(p)); st.step = 1; help(); render(); return; }
       const e = t === 'seg' ? rulerEnd(p) : snap(p, { exclude: st.tmp.a });
       if (e.pid === st.tmp.a || G.dist(e, pt(st.tmp.a)) < 0.05) { msg('Choisis un autre point.', true); return; }
+      if (t === 'seg' && e.pid && st.objs.some((o) => o.kind === 'seg' && ((o.a === st.tmp.a && o.b === e.pid) || (o.b === st.tmp.a && o.a === e.pid)))) {
+        const A = pt(st.tmp.a), B = pt(e.pid), L = round1(G.dist(A, B));
+        cancel(); st.meas = `${A.name}${B.name} = ${cm(L)}`;
+        help(); msg(`Tu as mesuré [${A.name}${B.name}] : ${cm(L)}. Touche 📌 Noter pour t'en souvenir.`); render(); return;
+      }
       const b = e.pid || addPoint(e.x, e.y, st.tmp.created).id;
       const o = { id: st.uid++, kind: t, a: st.tmp.a, b };
       st.objs.push(o); st.tmp.created.push(o.id);
@@ -1215,6 +1224,7 @@ function createBoard(host, opts = {}) {
   }
 
   function undo() {
+    st.meas = null;
     if (st.step > 0) { cancel(); help(); render(); return; }
     const ids = st.hist.pop(); if (!ids) return;
     const s = new Set(ids);
@@ -1254,7 +1264,19 @@ function createBoard(host, opts = {}) {
     if (o.kind === 'ray') return L2(L.P, far(L.P, L.d, 40), cls || 'g-ray');
     return L2(far(L.P, L.d, -40), far(L.P, L.d, 40), cls || 'g-line');
   }
+  /** ce que « 📌 Noter » écrit dans « Mes mesures » : la dernière mesure prise (règle, compas, rapporteur) */
+  function noteText() {
+    if (st.step > 0) return null;
+    if (st.meas) return st.meas;
+    const a = st.adj; if (!a || !st.objs.includes(a.o)) return null;
+    if (a.kind === 'len') { const A = pt(a.o.a), B = pt(a.o.b); return `${A.name}${B.name} = ${cm(round1(G.dist(A, B)))}`; }
+    if (a.kind === 'rad') return `écartement ${cm(a.o.r)}`;
+    if (a.kind === 'ang') return `angle ${a.o.ang}°`;
+    return null;
+  }
   function readout() {
+    const nt = noteText(); elNote.hidden = !nt || notes.includes(nt);
+    if (st.meas && st.step === 0) { elAdj.hidden = true; elRead.textContent = st.meas; return; }
     const a = st.adj, arcing = st.tool === 'circle' && st.step === 2;
     elFull.hidden = !arcing;
     if (arcing) { elAdj.hidden = false; elRead.textContent = `Écartement : ${cm(st.tmp.r)}`; return; }
@@ -1357,9 +1379,14 @@ function createBoard(host, opts = {}) {
     const r = q.matrixTransform(m.inverse()); return { x: r.x, y: r.y };
   }
   let down = null;
+  /** garde la feuille sous le doigt : si un message apparaît au-dessus et la pousse, on fait défiler d'autant */
+  function keepPlace(fn) {
+    const t0 = svg.getBoundingClientRect().top; fn();
+    const d = svg.getBoundingClientRect().top - t0; if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+  }
   svg.addEventListener('pointerdown', (e) => {
     if (e.button && e.button !== 0) return;
-    e.preventDefault();
+    e.preventDefault(); touch = e.pointerType !== 'mouse'; if (document.activeElement === elNIn) elNIn.blur();
     try { svg.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
     const p = toCm(e); st.cur = p;
     if (st.tool === 'pan') { down = { p, pan: true }; svg.classList.add('grabbing'); return; }
@@ -1369,9 +1396,10 @@ function createBoard(host, opts = {}) {
       if (Math.abs(st.tmp.sw) < 1e-9) st.tmp.a0 = a;
     }
     down = { p, started: st.step === 0 };
-    if (st.step === 0) handle(p);
+    if (st.step === 0) keepPlace(() => handle(p));
   });
   svg.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') touch = false;
     st.cur = toCm(e);
     if (down && down.pan) {
       const dx = st.cur.x - down.p.x, dy = st.cur.y - down.p.y;
@@ -1379,15 +1407,15 @@ function createBoard(host, opts = {}) {
       down.p = st.cur; render(); return;
     }
     trackArc();
-    preview();
+    keepPlace(preview);
   });
   svg.addEventListener('pointerup', (e) => {
     if (!down) return;
     if (down.pan) { down = null; svg.classList.remove('grabbing'); return; }
     const p = toCm(e); st.cur = p;
     const moved = G.dist(p, down.p) > 0.35;
-    if (!down.started) handle(p);
-    else if (moved && st.step > 0) handle(p);
+    if (!down.started) keepPlace(() => handle(p));
+    else if (moved && st.step > 0) keepPlace(() => handle(p));
     down = null;
   });
   svg.addEventListener('pointerleave', () => { if (!down) { st.cur = null; preview(); } });
@@ -1424,6 +1452,24 @@ function createBoard(host, opts = {}) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.full) { if (st.tool === 'circle' && st.step === 2) finishArc(true); return; }
     adjust(Number(b.dataset.d));
+  });
+  /* ----- « Mes mesures » : l'élève note une longueur (bouton 📌 Noter ou au clavier), puis calcule lui-même ----- */
+  const notes = [];
+  const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderNotes() {
+    elNList.innerHTML = notes.map((n, i) => `<span class="gn-chip">${esc(n)}<button type="button" data-i="${i}" aria-label="Effacer cette note">×</button></span>`).join('');
+    readout();
+  }
+  function addNote(t) { t = t.trim().slice(0, 40); if (t && !notes.includes(t)) { notes.push(t); if (notes.length > 6) notes.shift(); } renderNotes(); }
+  elNote.addEventListener('click', () => { const t = noteText(); if (t) { addNote(t); msg(`Noté : ${t}.`); } });
+  elNList.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) { notes.splice(Number(b.dataset.i), 1); renderNotes(); } });
+  elNIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNote(elNIn.value); elNIn.value = ''; } });
+  elNIn.addEventListener('blur', () => { if (elNIn.value.trim()) { addNote(elNIn.value); elNIn.value = ''; } });
+  /* ----- clavier (ordinateur) : Échap abandonne le tracé en cours, Ctrl+Z annule ----- */
+  document.addEventListener('keydown', (e) => {
+    if (!host.isConnected || !host.offsetParent || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) return;
+    if (e.key === 'Escape' && st.step > 0) { e.preventDefault(); cancel(); help(); render(); }
+    else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); help(); }
   });
 
   /* ----- éléments imposés par l'énoncé ----- */

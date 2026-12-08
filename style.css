@@ -408,6 +408,21 @@ table.voc td:first-child { white-space: nowrap; font-weight: 700; }
 .geo-adj[hidden] { display: none; }
 .geo-adj button { font: inherit; font-weight: 700; font-size: 1.1rem; width: 38px; height: 34px; border-radius: 8px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
 .geo-msg.warn { color: var(--warn); font-weight: 700; }
+.geo-note { font: inherit; font-weight: 700; font-size: .92rem; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
+.geo-note[hidden] { display: none; }
+/* « Mes mesures » : le bloc-notes de l'élève, pour retenir une longueur avant d'en prendre la moitié */
+.geo-notes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); }
+.gn-t { font-weight: 700; }
+.gn-list { display: contents; }
+.gn-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gn-chip button { font: inherit; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 6px; font-size: 1rem; line-height: 1; }
+.gn-in { font: inherit; flex: 1 1 170px; min-width: 150px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+@media (pointer: coarse) {
+  .tool { padding: 10px 13px; }
+  .geo-adj button { width: 48px; height: 44px; }
+  .geo-note, .gn-in { padding: 9px 12px; }
+  .gn-chip button { padding: 4px 9px; }
+}
 .geo-wrap { border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: #fffefb; }
 .geo-svg { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 .geo-svg * { vector-effect: non-scaling-stroke; }
