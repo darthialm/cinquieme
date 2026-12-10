@@ -522,6 +522,100 @@
     ]
   });
 
+  /* =================================================================
+     DIVISIBILITÉ — critères de divisibilité par 2, 3, 4, 5, 9 et 10
+     (le cours donne 2, 3, 5, 9, 10 ; par 4 : le nombre formé par les deux derniers chiffres)
+     ================================================================= */
+  const nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); // 4 285 (espace insécable)
+  S({
+    id: "criteres-divisibilite",
+    chapitre: "Divisibilité",
+    titre: "Critères de divisibilité par 2, 3, 4, 5, 9 et 10",
+    mots: "N10 séance 3 critères divisibilité divisible par 2 3 4 5 9 10 somme des chiffres unités",
+    questions: [
+      {
+        q: "Un nombre entier est divisible par 2 si…",
+        choix: ["son chiffre des unités est pair", "la somme de ses chiffres est paire", "il se termine par 2", "il a deux chiffres"], bonne: 0,
+        sol: "Divisible par 2 : chiffre des unités <b>0, 2, 4, 6 ou 8</b>."
+      },
+      {
+        q: "Quel nombre est divisible par <b>5</b> ?",
+        choix: [nb(4285), nb(5552), nb(2503), nb(7551)], bonne: 0,
+        sol: "Divisible par 5 : chiffre des unités <b>0 ou 5</b>. Seul " + nb(4285) + " se termine par 5."
+      },
+      {
+        q: "Quel nombre est divisible par <b>10</b> ?",
+        choix: [nb(3470), nb(1005), nb(10001), "555"], bonne: 0,
+        sol: "Divisible par 10 : chiffre des unités <b>0</b>. " + nb(10001) + " commence par 10, mais se termine par 1 !"
+      },
+      {
+        q: "Quel nombre est divisible par <b>3</b> ?",
+        choix: [nb(1245), nb(2341), nb(3103), nb(4444)], bonne: 0,
+        sol: "On additionne les chiffres : 1 + 2 + 4 + 5 = 12, divisible par 3. (2 341 → 10 ; 3 103 → 7 ; 4 444 → 16.)"
+      },
+      {
+        q: "Quel nombre est divisible par <b>9</b> ?",
+        choix: [nb(4518), nb(3333), nb(7210), nb(1234)], bonne: 0,
+        sol: "4 + 5 + 1 + 8 = 18, divisible par 9. Piège : 3 333 → 12, divisible par 3 mais <b>pas par 9</b>."
+      },
+      {
+        q: "Un nombre est divisible par <b>4</b> si…",
+        choix: ["le nombre formé par ses deux derniers chiffres est divisible par 4", "son chiffre des unités est 4", "la somme de ses chiffres est divisible par 4", "il est pair"], bonne: 0,
+        sol: "On regarde les <b>deux derniers chiffres</b> : 7 316 est divisible par 4 car 16 = 4 × 4."
+      },
+      {
+        q: "Quel nombre est divisible par <b>4</b> ?",
+        choix: [nb(7316), nb(5314), nb(9122), nb(6418)], bonne: 0,
+        sol: "Deux derniers chiffres : 16 = 4 × 4 ✔. Mais 14, 22 et 18 ne sont pas divisibles par 4, même si ces nombres sont pairs."
+      },
+      {
+        q: "La somme des chiffres de " + nb(2571) + " est 15. Donc " + nb(2571) + " est…",
+        choix: ["divisible par 3, mais pas par 9", "divisible par 9", "divisible par 3 et par 9", "ni divisible par 3, ni par 9"], bonne: 0,
+        sol: "15 est divisible par 3 (15 = 3 × 5) mais pas par 9 : 2 571 est divisible par 3, <b>pas par 9</b>."
+      },
+      {
+        q: "Parmi 2, 3, 5, 9 et 10, quels sont les diviseurs de 450 ?",
+        choix: ["2, 3, 5, 9 et 10", "2, 5 et 10", "3, 5 et 9", "5 et 10"], bonne: 0,
+        sol: "450 se termine par 0 : divisible par 2, 5 et 10. 4 + 5 + 0 = 9 : divisible par 3 et par 9. <b>Les cinq !</b>"
+      },
+      {
+        q: "Parmi 2, 3, 4, 5, 9 et 10, quels sont les diviseurs de 456 ?",
+        choix: ["2, 3 et 4", "2, 3, 4 et 9", "2 et 4", "2, 3, 4 et 5"], bonne: 0,
+        sol: "Unités 6 : divisible par 2, pas par 5 ni 10. 4 + 5 + 6 = 15 : par 3, pas par 9. Deux derniers chiffres 56 = 4 × 14 : par 4. Donc <b>2, 3 et 4</b>."
+      },
+      {
+        q: "Quel chiffre mettre à la place du ■ pour que 4■2 soit divisible par 3 ?",
+        choix: ["3", "1", "2", "4"], bonne: 0,
+        sol: "4 + ■ + 2 = 6 + ■ doit être divisible par 3 : ■ = 0, 3, 6 ou 9. Ici, <b>3</b> (432 : 4 + 3 + 2 = 9)."
+      },
+      {
+        q: "Vrai ou faux ? Un nombre divisible par 9 est toujours divisible par 3.",
+        choix: ["Vrai", "Faux"], bonne: 0, ordre: true,
+        sol: "<b>Vrai</b> : si la somme des chiffres est divisible par 9, elle est aussi divisible par 3 (9 = 3 × 3)."
+      },
+      {
+        q: "Vrai ou faux ? Un nombre divisible par 3 est toujours divisible par 9.",
+        choix: ["Vrai", "Faux"], bonne: 1, ordre: true,
+        sol: "<b>Faux</b> : 15 est divisible par 3, mais pas par 9. (C'est la réciproque de la phrase précédente !)"
+      },
+      {
+        q: "Vrai ou faux ? Un nombre pair est toujours divisible par 4.",
+        choix: ["Vrai", "Faux"], bonne: 1, ordre: true,
+        sol: "<b>Faux</b> : 6, 10 ou 14 sont pairs, mais pas divisibles par 4."
+      },
+      {
+        q: "On a " + nb(1236) + " bonbons à partager équitablement entre 3 classes, sans en couper. C'est possible ?",
+        choix: ["Oui : 1 + 2 + 3 + 6 = 12, divisible par 3", "Non : " + nb(1236) + " est pair", "Non : il ne se termine pas par 3", "On ne peut pas savoir sans poser la division"], bonne: 0, ordre: true,
+        sol: "1 + 2 + 3 + 6 = 12, divisible par 3 : " + nb(1236) + " est divisible par 3 (412 bonbons par classe)."
+      },
+      {
+        q: nb(2025) + " est divisible par…",
+        choix: ["3, 5 et 9", "3 et 5 seulement", "5 et 10", "2, 3 et 9"], bonne: 0,
+        sol: "Unités 5 : divisible par 5, pas par 2 ni par 10. 2 + 0 + 2 + 5 = 9 : divisible par 3 <b>et</b> par 9."
+      }
+    ]
+  });
+
   /* ---------- Vérification du format (résultat dans la console et dans le sélecteur) ---------- */
   window.MC_verifierSeances = function () {
     const err = [], ids = new Set();
