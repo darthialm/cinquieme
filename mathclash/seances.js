@@ -438,6 +438,7 @@
   };
   S({
     id: "multiples-diviseurs",
+    date: "2026-12-10",
     chapitre: "Divisibilité",
     titre: "Multiples et diviseurs (par la définition, reste nul)",
     mots: "N9 séance 2 divisibilité multiple diviseur divisible division euclidienne reste nul",
