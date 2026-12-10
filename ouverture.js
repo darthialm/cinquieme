@@ -12,5 +12,5 @@ window.OUVERTURE = {
   "proportionnalite": true,
   "angles": true,
   "fractions2": [],
-  "divisibilite": []
+  "divisibilite": true
 };

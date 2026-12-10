@@ -1,3 +1,10 @@
+MISE À JOUR 2026-12-10.2 : chapitre Divisibilité ouvert aux élèves
+
+À DÉPOSER : ouverture.js, index.html
+
+- Chapitre 6 · Divisibilité : tout est ouvert aux élèves (fiche, exercices, contrôle blanc). Fractions (partie 2)
+  reste fermé.
+
 MISE À JOUR 2026-12-08.6 : instruments plus pratiques + nouveau jeu Calque
 
 À DÉPOSER : index.html, script.js, style.css, planche.js (nouveau), planche.css (nouveau), jeu-calque/ (nouveau),
