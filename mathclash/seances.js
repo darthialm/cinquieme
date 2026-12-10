@@ -423,6 +423,104 @@
     ]
   });
 
+  /* =================================================================
+     DIVISIBILITÉ · séance 2 (classeur N9) — multiples et diviseurs
+     par la DÉFINITION seulement (a = b × k, reste nul) : pas encore
+     de critères de divisibilité (ils viennent en partie 3).
+     ================================================================= */
+  // rectangle de l × c carreaux (rappel de l'activité « Les rectangles de 24 carreaux »)
+  const grille = (l, c, u = 26) => {
+    const out = [G.poly([[0, 0], [c * u, 0], [c * u, l * u], [0, l * u]], { fill: 1 })];
+    for (let i = 1; i < c; i++) out.push(G.seg([i * u, 0], [i * u, l * u], { w: 2, color: "#9aa6cf" }));
+    for (let j = 1; j < l; j++) out.push(G.seg([0, j * u], [c * u, j * u], { w: 2, color: "#9aa6cf" }));
+    out.push(G.texte([c * u / 2, -20], c + " carreaux"), G.texte([-24, l * u / 2], String(l)));
+    return out;
+  };
+  S({
+    id: "multiples-diviseurs",
+    chapitre: "Divisibilité",
+    titre: "Multiples et diviseurs (par la définition, reste nul)",
+    mots: "N9 séance 2 divisibilité multiple diviseur divisible division euclidienne reste nul",
+    questions: [
+      {
+        q: "Dans la division euclidienne de 47 par 5, quel est le reste ?",
+        choix: ["2", "9", "7", "0"], bonne: 0,
+        sol: "47 = 5 × 9 + 2, et 2 < 5 : le reste est <b>2</b> (le quotient est 9)."
+      },
+      {
+        q: "La division euclidienne de 56 par 7 a un reste égal à 0. On dit que…",
+        choix: ["56 est divisible par 7", "7 est divisible par 56", "56 est un diviseur de 7", "7 est un multiple de 56"], bonne: 0,
+        sol: "56 = 7 × 8 + 0 : le reste est nul, donc <b>56 est divisible par 7</b> (56 est un multiple de 7, et 7 est un diviseur de 56)."
+      },
+      {
+        q: "Ce rectangle est formé de 24 carreaux : 4 rangées de 6. Que peut-on dire ?",
+        fig: G.fig(grille(4, 6)),
+        choix: ["4 et 6 sont des diviseurs de 24", "24 est un diviseur de 4", "4 est un multiple de 24", "24 est divisible par 5"], bonne: 0,
+        sol: "24 = 4 × 6 : 4 et 6 sont des <b>diviseurs</b> de 24, et 24 est un multiple de 4 et de 6."
+      },
+      {
+        q: "Quel nombre est un <b>multiple de 7</b> ?",
+        choix: ["63", "47", "74", "27"], bonne: 0,
+        sol: "63 = 7 × 9 : reste nul. Les autres : 47 = 7 × 6 + 5 ; 74 = 7 × 10 + 4 ; 27 = 7 × 3 + 6."
+      },
+      {
+        q: "Quel nombre est un <b>diviseur de 36</b> ?",
+        choix: ["9", "8", "5", "7"], bonne: 0,
+        sol: "36 = 9 × 4 : 9 est un diviseur de 36. Avec 8, 5 ou 7, le reste n'est pas nul (36 = 8 × 4 + 4…)."
+      },
+      {
+        q: "On sait que 72 = 8 × 9. Laquelle de ces phrases est <b>fausse</b> ?",
+        choix: ["72 est un diviseur de 8", "9 est un diviseur de 72", "72 est un multiple de 8", "72 est divisible par 9"], bonne: 0,
+        sol: "C'est l'inverse : <b>8 est un diviseur de 72</b> (le plus petit divise le plus grand)."
+      },
+      {
+        q: "Le reste de la division euclidienne de 100 par 7 est 2. Donc…",
+        choix: ["100 n'est pas un multiple de 7", "100 est divisible par 7", "7 est un diviseur de 100", "2 est un diviseur de 100 et de 7"], bonne: 0,
+        sol: "100 = 7 × 14 + 2 : le reste n'est <b>pas nul</b>, donc 100 n'est pas un multiple de 7."
+      },
+      {
+        q: "Quels sont les <b>quatre premiers</b> multiples de 6 ?",
+        choix: ["0 ; 6 ; 12 ; 18", "6 ; 12 ; 18 ; 24", "1 ; 2 ; 3 ; 6", "0 ; 1 ; 2 ; 3"], bonne: 0,
+        sol: "6 × 0 = 0 ; 6 × 1 = 6 ; 6 × 2 = 12 ; 6 × 3 = 18. Attention : <b>0</b> est le premier multiple de tous les nombres."
+      },
+      {
+        q: "Quels sont <b>tous</b> les diviseurs de 18 ?",
+        choix: ["1 ; 2 ; 3 ; 6 ; 9 ; 18", "2 ; 3 ; 6 ; 9", "1 ; 2 ; 3 ; 9 ; 18", "1 ; 3 ; 6 ; 18"], bonne: 0,
+        sol: "Par couples : 18 = 1 × 18 = 2 × 9 = 3 × 6. Les diviseurs sont <b>1, 2, 3, 6, 9 et 18</b> (sans oublier 1 et 18)."
+      },
+      {
+        q: "Vrai ou faux ? 1 est un diviseur de tous les nombres.",
+        choix: ["Vrai", "Faux"], bonne: 0, ordre: true,
+        sol: "<b>Vrai</b> : n'importe quel nombre n s'écrit n = 1 × n."
+      },
+      {
+        q: "Vrai ou faux ? 0 est un multiple de 13.",
+        choix: ["Vrai", "Faux"], bonne: 0, ordre: true,
+        sol: "<b>Vrai</b> : 0 = 13 × 0. Zéro est un multiple de tous les nombres (mais on ne divise jamais par 0)."
+      },
+      {
+        q: "Combien le nombre 7 a-t-il de multiples ?",
+        choix: ["une infinité", "7", "2", "10"], bonne: 0,
+        sol: "7 × 0, 7 × 1, 7 × 2, 7 × 3… on peut continuer sans fin : <b>une infinité</b>. En revanche, un nombre n'a qu'un nombre limité de diviseurs."
+      },
+      {
+        q: "On range 84 œufs dans des boîtes de 6. Toutes les boîtes seront-elles pleines ?",
+        choix: ["Oui : 84 = 6 × 14", "Non : il restera 4 œufs", "Non : il restera 2 œufs", "Oui : 84 = 6 × 13 + 6"], bonne: 0, ordre: true,
+        sol: "84 = 6 × 14 + 0 : le reste est nul, 84 est un multiple de 6 : <b>14 boîtes pleines</b>. (« 6 × 13 + 6 » n'est pas une division euclidienne : le reste doit être plus petit que 6.)"
+      },
+      {
+        q: "Quel nombre est divisible <b>à la fois</b> par 4 et par 6 ?",
+        choix: ["36", "30", "18", "22"], bonne: 0,
+        sol: "36 = 4 × 9 et 36 = 6 × 6. Les autres : 30 = 4 × 7 + 2 ; 18 = 4 × 4 + 2 ; 22 = 6 × 3 + 4."
+      },
+      {
+        q: "105 est-il divisible par 15 ?",
+        choix: ["Oui : 15 × 7 = 105", "Non : le reste est 5", "Non : 105 est impair", "On ne peut pas savoir sans calculatrice"], bonne: 0, ordre: true,
+        sol: "15 × 7 = 105 : <b>oui</b>, 105 est divisible par 15. (Un nombre impair peut très bien être divisible par un autre nombre impair.)"
+      }
+    ]
+  });
+
   /* ---------- Vérification du format (résultat dans la console et dans le sélecteur) ---------- */
   window.MC_verifierSeances = function () {
     const err = [], ids = new Set();
