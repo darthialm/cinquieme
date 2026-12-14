@@ -1,14 +1,3 @@
-MISE À JOUR 2026-12-14.4 : cours de Divisibilité refait, clair et guidé
-
-À DÉPOSER : cours-eleve-Divisibilite.pdf, cours-prof-Divisibilite.pdf, classeur.html.
-
-- Le cours élève de Divisibilité retrouve l'activité d'entrée (minibus), la potence pré-tracée et des méthodes à compléter
-  pas à pas (pointillés), tout en gardant les définitions et propriétés écrites en entier. La version prof donne les
-  réponses en bleu.
-- Nouvelle pagination (5 pages) : séance 1 pages 1-2, séance 2 page 2, séance 3 page 3, critères page 4, nombres premiers
-  page 5 ; les liens du classeur sont mis à jour.
-- Division euclidienne avant multiples et diviseurs (ordre conservé), comme dans le déroulé des séances.
-
 MISE À JOUR 2026-12-14.3 : mode séance (le prof bloque les jeux pendant la séance, et suit la classe en direct)
 
 À DÉPOSER : suivi.js, index.html, jeu-calque/index.html, et les pages qui chargent suivi.js (?v= monté).
