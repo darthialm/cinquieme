@@ -894,25 +894,44 @@ function genAngleParallele() {
 /* ----- Version « contrôle sur papier » des deux compétences sur les parallèles : réponses rédigées, aucune case à cocher.
    Toujours des angles alternes-internes ou correspondants. m = rang de la question dans la compétence (même difficulté
    pour toute la classe). Les figures sont tracées aux vraies mesures, même quand les droites ne sont pas parallèles. ----- */
-/** (d₁) et (d₂) coupées par une sécante. aP, aQ : angle entre chaque droite et la sécante ; tilt : inclinaison de la figure. */
-function figSecante(aP, aQ, tilt, locs, arcs = true) {
-  const rad = (x) => x * Math.PI / 180, at = (O, r, d) => [O[0] + r * Math.cos(rad(d)), O[1] - r * Math.sin(rad(d))];
+/** Nom d'un angle : trois lettres et un chapeau, comme dans le cours */
+const angN = (n) => `<span class="ang5">${n}<svg class="chap5" viewBox="0 0 10 4" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4L5 0L10 4" vector-effect="non-scaling-stroke"/></svg></span>`;
+/** Les 8 points de la figure, lettres tirées au hasard. P, Q : sommets ; p, q : [gauche, droite] sur (d₁), (d₂) ; s : [haut, bas] sur la sécante */
+function lettresSecante() {
+  const L = shuffle([...'ABCDEFGHKLMNPRST']);
+  return { P: L[0], Q: L[1], p: [L[2], L[3]], q: [L[4], L[5]], s: [L[6], L[7]] };
+}
+/** Nom d'un angle de la figure ; loin = true : l'autre nom possible, avec le point au bout de la sécante */
+function nomAngle(N, { v, s }, loin = false) {
+  const haut = v === 'P' || loin ? N.s[0] : N.P, bas = v === 'Q' || loin ? N.s[1] : N.Q;
+  return N[v === 'P' ? 'p' : 'q'][s[1] === 'R' ? 1 : 0] + N[v] + (s[0] === 'U' ? haut : bas);
+}
+/** (d₁) et (d₂) coupées par une sécante. aP, aQ : angle entre chaque droite et la sécante ; tilt : inclinaison ;
+    N : lettres des points ; locs : angles marqués d'un arc. */
+function figSecante(aP, aQ, tilt, N, locs = []) {
+  const rad = (x) => x * Math.PI / 180, at = (O, r, d) => [O[0] + r * Math.cos(rad(d)), O[1] - r * Math.sin(rad(d))], f1 = (x) => x.toFixed(1);
   const sec = tilt + aP, L = 84 / Math.sin(rad(aP)), M = [170, 100];
   const V = { P: { O: at(M, L / 2, sec), t: tilt, a: aP }, Q: { O: at(M, -L / 2, sec), t: sec - aQ, a: aQ } };
-  const pts = [], line = (p, q) => { pts.push(p, q); return `<line class="ln" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; };
-  let s = line(at(V.P.O, 46, sec), at(V.Q.O, -46, sec));
+  const pts = [], line = (p, q) => { pts.push(p, q); return `<line class="ln" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}"/>`; };
+  const txt = (c, t) => { pts.push([c[0], c[1] - 8], [c[0], c[1] + 8]); return `<text x="${f1(c[0])}" y="${f1(c[1] + 5.5)}" text-anchor="middle" font-size="16" class="angtxt">${t}</text>`; };
+  // point de la droite de direction d : un petit trait, et sa lettre à côté
+  const point = (O, r, d, lettre, cote) => { const c = at(O, r, d), a = at(c, 4, d + 90), b = at(c, -4, d + 90); return `<line class="arc" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>` + txt(at(c, 14, d + cote), lettre); };
+  let s = line(at(V.P.O, 48, sec), at(V.Q.O, -48, sec)) + point(V.P.O, 38, sec, N.s[0], 90) + point(V.Q.O, -38, sec, N.s[1], -90);
   [['P', '(d₁)'], ['Q', '(d₂)']].forEach(([v, name]) => {
-    const { O, t } = V[v], dx = Math.cos(rad(t)), p = at(O, (25 - O[0]) / dx, t), q = at(O, (315 - O[0]) / dx, t);
-    s += line(p, q) + `<text x="${(q[0] + 6).toFixed(1)}" y="${(q[1] + 5).toFixed(1)}" font-size="16">${name}</text>`;
+    const { O, t } = V[v], r = (x) => (x - O[0]) / Math.cos(rad(t)), q = at(O, r(315), t), e = N[v.toLowerCase()];
+    s += line(at(O, r(25), t), q) + `<text x="${f1(q[0] + 6)}" y="${f1(q[1] + 5)}" font-size="16">${name}</text>` + point(O, r(45), t, e[0], 90) + point(O, r(290), t, e[1], 90);
   });
-  for (const { v, s: sect, t: txt } of locs) {
-    const { O, t, a } = V[v], a0 = { UR: t, UL: t + a, LL: t + 180, LR: t + 180 + a }[sect], w = acuteSect(sect) ? a : 180 - a;
-    const p0 = at(O, 20, a0), p1 = at(O, 20, a0 + w), c = at(O, w < 60 ? 38 : 33, a0 + w / 2);
-    pts.push([c[0], c[1] - 8], [c[0], c[1] + 8]);
-    if (arcs) s += `<path class="arc" d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A20 20 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}"/>`;
-    s += `<text x="${c[0].toFixed(1)}" y="${(c[1] + 5).toFixed(1)}" text-anchor="middle" font-size="18" class="angtxt">${txt}</text>`;
+  const dir = (v, sect) => { const { t, a } = V[v], w = acuteSect(sect) ? a : 180 - a; return { a0: { UR: t, UL: t + a, LL: t + 180, LR: t + 180 + a }[sect], w }; };
+  for (const { v, s: sect } of locs) {
+    const { a0, w } = dir(v, sect), p0 = at(V[v].O, 20, a0), p1 = at(V[v].O, 20, a0 + w);
+    s += `<path class="arc" d="M${f1(p0[0])} ${f1(p0[1])} A20 20 0 0 0 ${f1(p1[0])} ${f1(p1[1])}"/>`;
   }
-  const ys = pts.map((p) => p[1]), y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8;
+  // lettre de chaque sommet : dans un secteur obtus sans arc, sinon dans un secteur aigu sans arc
+  ['P', 'Q'].forEach((v) => {
+    const sect = ['UL', 'LR', 'UR', 'LL'].find((x) => !locs.some((l) => l.v === v && l.s === x)), { a0, w } = dir(v, sect);
+    s += txt(at(V[v].O, w > 90 ? 14 : 24, a0 + w / 2), N[v]);
+  });
+  const ys = pts.map((p) => p[1]), y0 = Math.min(...ys) - 4, y1 = Math.max(...ys) + 4;
   return `<div class="fig5"><svg viewBox="15 ${y0.toFixed(0)} 340 ${(y1 - y0).toFixed(0)}" role="img" aria-label="Deux droites coupées par une sécante">${s}</svg></div>`;
 }
 /** Une paire d'angles alternes-internes ou correspondants, au hasard, et un angle adjacent au premier (angle plat) */
@@ -926,47 +945,49 @@ const OR_DIRECT = { alt: 'si deux droites sont parallèles, alors elles forment 
 const OR_RECIP = { alt: 'si deux droites forment deux angles alternes-internes égaux, alors elles sont parallèles', cor: 'si deux droites forment deux angles correspondants égaux, alors elles sont parallèles' };
 const REDIGE = (sait, or, donc) => `On sait que ${sait}. Or ${or}. Donc ${donc}.`;
 
-/** Une seule figure, 8 angles numérotés au hasard : citer un couple de chaque sorte */
+/** Une seule figure, 8 angles : citer un couple de chaque sorte */
 function papierAngleCiter() {
-  const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8]), th = rand(52, 72);
-  const A = ['P', 'Q'].flatMap((v, i) => SECT.map((s, j) => ({ v, s, t: nums[4 * i + j] })));
-  const couples = (rel) => A.flatMap((x, i) => A.slice(i + 1).filter((y) => relOf(x, y) === rel).map((y) => [x.t, y.t].sort((a, b) => a - b).join(' et '))).sort().join(' ; ');
-  const L = [['alt', 'alternes-internes'], ['cor', 'correspondants'], ['opp', 'opposés par le sommet'], ['supp', 'adjacents']], bl = '<span class="blank"></span>';
+  const N = lettresSecante(), th = rand(52, 72);
+  const A = ['P', 'Q'].flatMap((v) => SECT.map((s) => ({ v, s })));
+  const couples = (rel) => A.flatMap((x, i) => A.slice(i + 1).filter((y) => relOf(x, y) === rel).map((y) => `${angN(nomAngle(N, x))} et ${angN(nomAngle(N, y))}`)).join(' ; ');
+  const L = [['alt', 'alternes-internes'], ['cor', 'correspondants'], ['opp', 'opposés par le sommet'], ['supp', 'adjacents']], bl = '<span class="blank"></span>', ex = { v: 'P', s: 'LL' };
   return {
     large: true, noWork: true, // toute la largeur de la copie, sans cadre de justification
-    q: `<p>Les angles sont numérotés de 1 à 8. Pour chaque ligne, cite <b>deux angles</b> de la figure.</p><div class="citer">${figSecante(th, th, pick(TILTS), A, false)}<table>${L.map(([, n]) => `<tr><td>${n} :</td><td>${bl} et ${bl}</td></tr>`).join('')}</table></div>`,
-    check: () => ({ ok: true, msg: 'Un couple au choix par ligne. ' + L.map(([r, n]) => `<b>${n}</b> : ${couples(r)}`).join('. ') + '.' }),
+    q: `<p>Pour chaque ligne, cite <b>deux angles</b> de la figure. Nomme chaque angle avec trois lettres.</p><div class="citer">${figSecante(th, th, pick(TILTS), N)}<table>${L.map(([, n]) => `<tr><td>${n} :</td><td>${bl} et ${bl}</td></tr>`).join('')}</table></div>`,
+    check: () => ({ ok: true, msg: 'Un couple au choix par ligne. ' + L.map(([r, n]) => `<b>${n}</b> : ${couples(r)}`).join('. ') + `. Un angle peut avoir plusieurs noms : ${angN(nomAngle(N, ex))} = ${angN(nomAngle(N, ex, true))}.` }),
     __solve: () => {},
   };
 }
 function papierAngleCalc(m) {
   if (m === 0) return papierAngleCiter();
   const deux = m % 2 === 0, rel = deux ? 'cor' : 'alt'; // directe, puis deux étapes
-  const th = rand(48, 76), tilt = pick(TILTS), { A, B, C } = pairePapier(rel);
-  const mes = (X) => (acuteSect(X.s) ? th : 180 - th), va = mes(A), vc = mes(C);
+  const th = rand(48, 76), tilt = pick(TILTS), N = lettresSecante(), { A, B, C } = pairePapier(rel);
+  const mes = (X) => (acuteSect(X.s) ? th : 180 - th), va = mes(A), vc = mes(C), [a, b, c] = [A, B, C].map((X) => angN(nomAngle(N, X)));
+  const sait = `(d₁) et (d₂) sont parallèles, et que ${a} et ${b} sont ${REL_NAME[rel]}`;
   if (!deux) return {
-    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et a = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>Calcule b et justifie. b = ${inp('num', 'Mesure en degrés')} °</p>`,
-    check: (r) => ({ ok: near(valU(r)?.value, va), msg: REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `b = a = <b>${va}</b>°`) }),
+    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et ${a} = <b>${va}°</b>.</p>${figSecante(th, th, tilt, N, [A, B])}<p>Calcule ${b} et justifie. ${b} = ${inp('num', 'Mesure en degrés')} °</p>`,
+    check: (r) => ({ ok: near(valU(r)?.value, va), msg: REDIGE(sait, OR_DIRECT[rel], `${b} = ${a} = <b>${va}</b>°`) }),
     __solve: (r) => setAns(r, 0, String(va)),
   };
   // deux étapes : b est donné, a lui est égal, c forme un angle plat avec a
   return {
-    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et b = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }, { ...C, t: 'c' }])}<p>Calcule a, puis c. Justifie chaque étape.</p><p>a = ${inp('num', 'Mesure en degrés')} ° et c = ${inp('num', 'Mesure en degrés')} °</p>`,
-    check: (r) => ({ ok: near(valU(r, 0)?.value, va) && near(valU(r, 1)?.value, vc), msg: `${REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `a = b = <b>${va}</b>°`)} Les angles a et c forment un angle plat : c = 180 − ${va} = <b>${vc}</b>°.` }),
+    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et ${b} = <b>${va}°</b>.</p>${figSecante(th, th, tilt, N, [A, B, C])}<p>Calcule ${a}, puis ${c}. Justifie chaque étape.</p><p>${a} = ${inp('num', 'Mesure en degrés')} ° et ${c} = ${inp('num', 'Mesure en degrés')} °</p>`,
+    check: (r) => ({ ok: near(valU(r, 0)?.value, va) && near(valU(r, 1)?.value, vc), msg: `${REDIGE(sait, OR_DIRECT[rel], `${a} = ${b} = <b>${va}</b>°`)} Les angles ${a} et ${c} forment un angle plat : ${c} = 180 − ${va} = <b>${vc}</b>°.` }),
     __solve: (r) => { setAns(r, 0, String(va)); setAns(r, 1, String(vc)); },
   };
 }
 
 function papierAngleProuver(m) {
   const rel = ['cor', 'alt', 'alt'][m % 3], deux = m % 3 === 1, par = m % 3 !== 1; // directe (parallèles), puis deux étapes (non parallèles)
-  const aP = rand(50, 74), aQ = par ? aP : aP + pick([-9, -8, -7, 7, 8, 9]), tilt = pick(TILTS), { A, B, C } = pairePapier(rel);
+  const aP = rand(50, 74), aQ = par ? aP : aP + pick([-9, -8, -7, 7, 8, 9]), tilt = pick(TILTS), N = lettresSecante(), { A, B, C } = pairePapier(rel);
   const mes = (X) => { const a = X.v === 'P' ? aP : aQ; return acuteSect(X.s) ? a : 180 - a; };
-  const va = mes(A), vb = mes(B), vc = mes(C), [n1, n2] = deux ? ['c', 'b'] : ['a', 'b'];
-  const fin = par ? REDIGE(`les angles ${n1} et ${n2} sont ${REL_NAME[rel]} et égaux (${va}°)`, OR_RECIP[rel], '(d₁) et (d₂) <b>sont parallèles</b>')
-    : `Les angles ${n1} et ${n2} sont ${REL_NAME[rel]}. Or ${OR_DIRECT[rel]}. Ici ${va}° ≠ ${vb}°, donc (d₁) et (d₂) <b>ne sont pas parallèles</b>.`;
+  const va = mes(A), vb = mes(B), vc = mes(C), [a, b, c] = [A, B, C].map((X) => angN(nomAngle(N, X)));
+  const fin = par ? REDIGE(`les angles ${a} et ${b} sont ${REL_NAME[rel]} et égaux (${va}°)`, OR_RECIP[rel], '(d₁) et (d₂) <b>sont parallèles</b>')
+    : `Les angles ${a} et ${b} sont ${REL_NAME[rel]}. Or ${OR_DIRECT[rel]}. Ici ${va}° ≠ ${vb}°, donc (d₁) et (d₂) <b>ne sont pas parallèles</b>.`;
+  // deux étapes : c est donné, a se calcule avec l'angle plat, puis on compare a et b
   return {
-    q: `<p>${deux ? `a = <b>${vc}°</b> et b = <b>${vb}°</b>.` : `a = <b>${va}°</b> et b = <b>${vb}°</b>.`}</p>${figSecante(aP, aQ, tilt, deux ? [{ ...C, t: 'a' }, { ...B, t: 'b' }, { ...A, t: 'c' }] : [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>${deux ? 'Calcule c. ' : ''}Les droites (d₁) et (d₂) sont-elles parallèles ? Justifie.</p>`,
-    check: () => ({ ok: true, msg: (deux ? `Les angles a et c forment un angle plat : c = 180 − ${vc} = ${va}°. ` : '') + fin }),
+    q: `<p>${deux ? `${c} = <b>${vc}°</b>` : `${a} = <b>${va}°</b>`} et ${b} = <b>${vb}°</b>.</p>${figSecante(aP, aQ, tilt, N, deux ? [A, B, C] : [A, B])}<p>${deux ? `Calcule ${a}. ` : ''}Les droites (d₁) et (d₂) sont-elles parallèles ? Justifie.</p>`,
+    check: () => ({ ok: true, msg: (deux ? `Les angles ${c} et ${a} forment un angle plat : ${a} = 180 − ${vc} = ${va}°. ` : '') + fin }),
     __solve: () => {},
   };
 }

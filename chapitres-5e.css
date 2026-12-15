@@ -171,7 +171,7 @@ body.print-doc { color: #000; }
 .citer .fig5 { margin: 0; flex: 0 1 66mm; min-width: 50mm; }
 .citer td { padding: .8mm 3mm .8mm 0; border: 0; white-space: nowrap; }
 .citer .blank { min-width: 3em; }
-.ctl-sheet .citer .blank { min-width: 12mm; }
+.ctl-sheet .citer .blank { min-width: 17mm; }
 .ctl-sheet .work > span { position: absolute; top: .4mm; left: 1mm; font-size: 7pt; color: #777; background: #fff; padding: 0 .8mm; }
 .ctl-sheet .qmark { display: inline-block; min-width: 1.1em; padding: 0 .15em; border-bottom: 1.5px dotted #000; text-align: center; font-weight: 700; }
 .ctl-qs .pq { break-inside: avoid; page-break-inside: avoid; }
@@ -282,6 +282,11 @@ body.print-doc { color: #000; }
   .page.active .paper-sheet { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
   .paper-bar.no-print { display: none !important; }
 }
+/* Nom d'un angle : trois lettres et un chapeau */
+.ang5 { position: relative; display: inline-block; white-space: nowrap; line-height: 1; padding-top: .22em; }
+.ang5 svg.chap5, .ctl-sheet .ctl-qt .ang5 svg.chap5 { position: absolute; left: 0; top: 0; width: 100%; height: .24em; max-width: none; max-height: none; margin: 0; overflow: visible; display: block; }
+.ang5 .chap5 path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+
 /* Copies imprimées : figures toujours en noir (même si l'appareil est en mode sombre) */
 .ctl-sheet .fig5 svg text { fill: #000; }
 .ctl-sheet .fig5 svg .ln, .ctl-sheet .fig5 svg .arc { stroke: #000; }

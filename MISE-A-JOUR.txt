@@ -1,3 +1,10 @@
+MISE À JOUR 2026-12-15.6 : contrôle papier d'Angles, angles nommés avec trois lettres
+
+À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.
+
+- Plus d'angles numérotés 1, 2, 3… ni a, b, c : points sur la figure et notation du cours (trois lettres, chapeau).
+- Un contrôle d'angles imprimé avant cette mise à jour est à réimprimer.
+
 MISE À JOUR 2026-12-15.5 : contrôle papier d'Angles, citer des couples d'angles
 
 À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.
