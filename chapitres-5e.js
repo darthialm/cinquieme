@@ -1187,7 +1187,7 @@ function genCriteres() {
   do { n = rand(120, 9999); tries++; } while (divBy[k](n) !== want && tries < 2000);
   const o = mcq(`<p>Le nombre <b>${fmtN(n)}</b> est-il divisible par <b>${k}</b> ?</p>`, ['Oui', 'Non'], divBy[k](n) ? 0 : 1, explainCrit(n, k), {});
   o.hints = [
-    `Il existe un critère de divisibilité par ${k}. Tu peux le retrouver dans la fiche. Tu peux aussi poser la division, mais le critère est bien plus rapide.`,
+    `Il existe un critère de divisibilité par ${k}. Tu peux le retrouver dans ${ficheLink('divisibilite')}. Tu peux aussi poser la division, mais le critère est bien plus rapide.`,
     'Exemple : 5 418 par 3 ? 5 + 4 + 1 + 8 = 18 et 18 est dans la table de 3 : oui. Par 5 ? 5 418 se termine par 8 (ni 0 ni 5) : non.',
     `Outil : ${CRIT[k]}`,
   ];
