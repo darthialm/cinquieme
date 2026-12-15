@@ -37,12 +37,12 @@ const ctlT = (k) => GENS[k]?.t ?? CTL_T[k] ?? 2;
    Pas de cadre pour les questions de vocabulaire (QCM sans calcul). */
 const CTL_WORK_TALL = new Set(['p-probleme', 'p-vitesse', 'f-probleme', 'f-add-2', 'd-euclid', 'd-decimal', 'd-diviseurs', 'a-prouver']);
 const CTL_NO_WORK = new Set(['a-vocab', 'd-vocab', 'd-egalite']);
-const workFrame = (k) => (CTL_NO_WORK.has(k) ? '' : `<div class="work${CTL_WORK_TALL.has(k) ? ' tall' : ''}"><span>Calculs, justification :</span></div>`);
+const workFrame = (k) => (GENS[k]?.papier ? '<div class="work redac"><span>Justification (On sait que… Or… Donc…) :</span></div>' : CTL_NO_WORK.has(k) ? '' : `<div class="work${CTL_WORK_TALL.has(k) ? ' tall' : ''}"><span>Calculs, justification :</span></div>`);
 
 /** Une question « papier » d'un type d'exercice (sans l'étiquette du type, que la feuille affiche déjà) */
-function mkQ(k) {
+function mkQ(k, m = null) { // m (rang de la question) : seulement pour une copie papier, qui peut avoir sa propre version rédigée
   const saved = CONSTRUCT_MODE; CONSTRUCT_MODE = '';
-  try { const o = GENS[k].f(); o.q = o.q.replace(/<p class="tag">.*?<\/p>/, '').replace(/\[\[(.+?)\|(.+?)\]\]/g, (m, a, b) => F(a, b)); return o; } finally { CONSTRUCT_MODE = saved; }
+  try { const o = m !== null && GENS[k].papier ? GENS[k].papier(m) : GENS[k].f(); o.q = o.q.replace(/<p class="tag">.*?<\/p>/, '').replace(/\[\[(.+?)\|(.+?)\]\]/g, (m, a, b) => F(a, b)); return o; } finally { CONSTRUCT_MODE = saved; }
 }
 const isBoard = (k) => { try { return /class="board"/.test(GENS[k].f().q); } catch (e) { return true; } };
 
@@ -63,7 +63,7 @@ const planParse = (str) => {
 function ctlQuestions(id, n, ver, keys, plan, salt = 0) {
   const p = ctlVer(plan, keys, ver);
   return keys.flatMap((k, ci) => (GENS[k] ? Array.from({ length: p.n[ci] }, (_, m) => ({
-    k, ci, m, hard: false, o: withSeed(hash32(`${id}#${n}#${ci}#${m}${salt ? '#' + salt : ''}`), () => mkQ(k)),
+    k, ci, m, hard: false, o: withSeed(hash32(`${id}#${n}#${ci}#${m}${salt ? '#' + salt : ''}`), () => mkQ(k, m)),
   })) : []));
 }
 const ctlSalt = (c, n) => Number(c.r?.[n]) || 0;
@@ -309,6 +309,7 @@ function aiText(c) {
   L.push('- On ne compte pas tout faux quand une partie du raisonnement est juste : une question EN PARTIE juste (erreur d\'inattention : retenue, virgule, nombre mal recopié ; une étape fausse puis la suite cohérente ; 2 calculs justes sur 3 ; problème juste mais pas terminé) garde 0 dans les chiffres mais compte 1/2 pour le niveau.');
   L.push('- Niveau par compétence = (questions justes + 1/2 par question en partie juste) / nombre de questions : tout juste = TB ; au moins 2/3 = MS ; au moins 1/3 = MF ; sinon MI.');
   L.push('  (1 seule question, ex. un problème, jugée d\'abord sur le choix des opérations : tout juste = TB ; bonnes opérations à chaque étape, même avec des erreurs de calcul, ou problème presque fini (dernière étape manquante) = MS ; au moins une étape juste (bonne opération ou calcul juste), ou juste avec les nombres de l\'élève = MF ; aucune = MI.) Le niveau écrit dans la ligne l\'emporte sur les chiffres.');
+  if (c.k.some((k) => GENS[k]?.papier)) L.push('- Questions d\'angles à justifier : bonne réponse sans justification, ou avec une justification incomplète = EN PARTIE juste (0, compte 1/2). Accepter toute rédaction qui nomme les angles (alternes-internes ou correspondants) et utilise la bonne propriété.');
   L.push('');
   L.push('- DOUTE DE LECTURE (chiffre ou virgule peu lisible, rature, deux cases marquées, réponse surlignée mais pas cochée, case presque vide…) : NE JAMAIS CHOISIR SEUL. Relis d\'abord la zone en plus grande résolution. Si le doute reste, POSE LA QUESTION au professeur (copie, prénom, question, ce que tu lis, les deux lectures possibles, avec l\'image de la zone si tu peux) et ATTENDS sa réponse avant de donner la ligne de cette copie.');
   L.push('');

@@ -891,6 +891,71 @@ function genAngleParallele() {
   return solveMcq(o);
 }
 
+/* ----- Version « contrôle sur papier » des deux compétences sur les parallèles : réponses rédigées, aucune case à cocher.
+   Toujours des angles alternes-internes ou correspondants. m = rang de la question dans la compétence (même difficulté
+   pour toute la classe). Les figures sont tracées aux vraies mesures, même quand les droites ne sont pas parallèles. ----- */
+/** (d₁) et (d₂) coupées par une sécante. aP, aQ : angle entre chaque droite et la sécante ; tilt : inclinaison de la figure. */
+function figSecante(aP, aQ, tilt, locs) {
+  const rad = (x) => x * Math.PI / 180, at = (O, r, d) => [O[0] + r * Math.cos(rad(d)), O[1] - r * Math.sin(rad(d))];
+  const sec = tilt + aP, L = 84 / Math.sin(rad(aP)), M = [170, 100];
+  const V = { P: { O: at(M, L / 2, sec), t: tilt, a: aP }, Q: { O: at(M, -L / 2, sec), t: sec - aQ, a: aQ } };
+  const pts = [], line = (p, q) => { pts.push(p, q); return `<line class="ln" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`; };
+  let s = line(at(V.P.O, 46, sec), at(V.Q.O, -46, sec));
+  [['P', '(d₁)'], ['Q', '(d₂)']].forEach(([v, name]) => {
+    const { O, t } = V[v], dx = Math.cos(rad(t)), p = at(O, (25 - O[0]) / dx, t), q = at(O, (315 - O[0]) / dx, t);
+    s += line(p, q) + `<text x="${(q[0] + 6).toFixed(1)}" y="${(q[1] + 5).toFixed(1)}" font-size="16">${name}</text>`;
+  });
+  for (const { v, s: sect, t: txt } of locs) {
+    const { O, t, a } = V[v], a0 = { UR: t, UL: t + a, LL: t + 180, LR: t + 180 + a }[sect], w = acuteSect(sect) ? a : 180 - a;
+    const p0 = at(O, 20, a0), p1 = at(O, 20, a0 + w), c = at(O, w < 60 ? 38 : 33, a0 + w / 2);
+    pts.push([c[0], c[1] - 8], [c[0], c[1] + 8]);
+    s += `<path class="arc" d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A20 20 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}"/><text x="${c[0].toFixed(1)}" y="${(c[1] + 5).toFixed(1)}" text-anchor="middle" font-size="18" class="angtxt">${txt}</text>`;
+  }
+  const ys = pts.map((p) => p[1]), y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8;
+  return `<div class="fig5"><svg viewBox="15 ${y0.toFixed(0)} 340 ${(y1 - y0).toFixed(0)}" role="img" aria-label="Deux droites coupées par une sécante">${s}</svg></div>`;
+}
+/** Une paire d'angles alternes-internes ou correspondants, au hasard, et un angle adjacent au premier (angle plat) */
+function pairePapier(rel) {
+  const { A, B } = pickPair([rel]);
+  const flip = { UR: ['UL', 'LR'], UL: ['UR', 'LL'], LL: ['LR', 'UL'], LR: ['LL', 'UR'] };
+  return { A, B, C: { v: A.v, s: pick(flip[A.s]) } };
+}
+const TILTS = [-14, -8, 0, 8, 14];
+const OR_DIRECT = { alt: 'si deux droites sont parallèles, alors elles forment des angles alternes-internes égaux', cor: 'si deux droites sont parallèles, alors elles forment des angles correspondants égaux' };
+const OR_RECIP = { alt: 'si deux droites forment deux angles alternes-internes égaux, alors elles sont parallèles', cor: 'si deux droites forment deux angles correspondants égaux, alors elles sont parallèles' };
+const REDIGE = (sait, or, donc) => `On sait que ${sait}. Or ${or}. Donc ${donc}.`;
+
+function papierAngleCalc(m) {
+  const rel = ['alt', 'cor', 'cor'][m % 3], deux = m % 3 === 1; // directe, puis deux étapes
+  const th = rand(48, 76), tilt = pick(TILTS), { A, B, C } = pairePapier(rel);
+  const mes = (X) => (acuteSect(X.s) ? th : 180 - th), va = mes(A), vc = mes(C);
+  if (!deux) return {
+    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et a = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>1) a et b sont des angles <span class="blank long"></span></p><p>2) Calcule b et justifie. b = ${inp('num', 'Mesure en degrés')} °</p>`,
+    check: (r) => ({ ok: near(valU(r)?.value, va), msg: `1) a et b sont <b>${REL_NAME[rel]}</b>. 2) ${REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `b = a = <b>${va}</b>°`)}` }),
+    __solve: (r) => setAns(r, 0, String(va)),
+  };
+  // deux étapes : b est donné, a lui est égal, c forme un angle plat avec a
+  return {
+    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et b = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }, { ...C, t: 'c' }])}<p>Calcule a, puis c. Justifie chaque étape.</p><p>a = ${inp('num', 'Mesure en degrés')} ° et c = ${inp('num', 'Mesure en degrés')} °</p>`,
+    check: (r) => ({ ok: near(valU(r, 0)?.value, va) && near(valU(r, 1)?.value, vc), msg: `${REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `a = b = <b>${va}</b>°`)} Les angles a et c forment un angle plat : c = 180 − ${va} = <b>${vc}</b>°.` }),
+    __solve: (r) => { setAns(r, 0, String(va)); setAns(r, 1, String(vc)); },
+  };
+}
+
+function papierAngleProuver(m) {
+  const rel = ['cor', 'alt', 'alt'][m % 3], deux = m % 3 === 1, par = m % 3 !== 1; // directe (parallèles), puis deux étapes (non parallèles)
+  const aP = rand(50, 74), aQ = par ? aP : aP + pick([-9, -8, -7, 7, 8, 9]), tilt = pick(TILTS), { A, B, C } = pairePapier(rel);
+  const mes = (X) => { const a = X.v === 'P' ? aP : aQ; return acuteSect(X.s) ? a : 180 - a; };
+  const va = mes(A), vb = mes(B), vc = mes(C), [n1, n2] = deux ? ['c', 'b'] : ['a', 'b'];
+  const fin = par ? REDIGE(`les angles ${n1} et ${n2} sont ${REL_NAME[rel]} et égaux (${va}°)`, OR_RECIP[rel], '(d₁) et (d₂) <b>sont parallèles</b>')
+    : `Les angles ${n1} et ${n2} sont ${REL_NAME[rel]}. Or ${OR_DIRECT[rel]}. Ici ${va}° ≠ ${vb}°, donc (d₁) et (d₂) <b>ne sont pas parallèles</b>.`;
+  return {
+    q: `<p>${deux ? `a = <b>${vc}°</b> et b = <b>${vb}°</b>.` : `a = <b>${va}°</b> et b = <b>${vb}°</b>.`}</p>${figSecante(aP, aQ, tilt, deux ? [{ ...C, t: 'a' }, { ...B, t: 'b' }, { ...A, t: 'c' }] : [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>${deux ? 'Calcule c. ' : ''}Les droites (d₁) et (d₂) sont-elles parallèles ? Justifie.</p>`,
+    check: () => ({ ok: true, msg: (deux ? `Les angles a et c forment un angle plat : c = 180 − ${vc} = ${va}°. ` : '') + fin }),
+    __solve: () => {},
+  };
+}
+
 /* =========================================================
    CHAPITRE 7 — FRACTIONS (partie 2)
    ========================================================= */
@@ -1246,8 +1311,8 @@ Object.assign(GENS, {
   'a-iso': { ch: 'angles', f: genAngleIso, label: 'Triangle isocèle' },
   'a-nature': { ch: 'angles', f: genAngleNature, label: 'Nature d\'un triangle' },
   'a-vocab': { ch: 'angles', f: genAngleVocab, label: 'Vocabulaire des angles' },
-  'a-par-calc': { ch: 'angles', f: genAnglePar, label: 'Angles et droites parallèles' },
-  'a-prouver': { ch: 'angles', f: genAngleParallele, label: 'Montrer que des droites sont parallèles' },
+  'a-par-calc': { ch: 'angles', f: genAnglePar, papier: papierAngleCalc, t: 6, label: 'Angles et droites parallèles' },
+  'a-prouver': { ch: 'angles', f: genAngleParallele, papier: papierAngleProuver, t: 8, label: 'Montrer que des droites sont parallèles' },
   'f-meme': { ch: 'fractions2', f: genMeme, label: 'Fractions égales (autre dénominateur)' },
   'f-couple': { ch: 'fractions2', f: genCouple, label: 'Même dénominateur pour deux fractions' },
   'f-comparer': { ch: 'fractions2', f: genComparer, label: 'Comparer des fractions' },

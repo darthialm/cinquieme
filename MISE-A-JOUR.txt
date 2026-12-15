@@ -1,3 +1,12 @@
+MISE À JOUR 2026-12-15.4 : contrôle papier d'Angles rédigé, sans cases à cocher
+
+À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.
+
+- Contrôle sur papier, « Angles et droites parallèles » et « Montrer que des droites sont parallèles » : toujours des
+  angles alternes-internes ou correspondants, réponses à justifier (On sait que… Or… Donc…). 1re question directe,
+  2e en deux étapes (avec un angle plat). Les exercices en ligne et le contrôle blanc ne changent pas.
+- Un contrôle d'angles déjà imprimé avant cette mise à jour ne correspond plus à son corrigé : le réimprimer.
+
 MISE À JOUR 2026-12-15.3 : Calque, plus de figures et mode Mémoire
 
 À DÉPOSER : planche.js, planche.css, jeu-calque/ (jeu.js, jeu.css, index.html), index.html.

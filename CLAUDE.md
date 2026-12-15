@@ -27,6 +27,7 @@ est aussi joint, chiffré, à `prof-5e.json` dans le dépôt privé (le script `
      Une seule question (un problème), jugée d'abord sur le choix des opérations : tout juste TB ; bonnes opérations
      à chaque étape, même avec des erreurs de calcul, ou problème presque fini (dernière étape manquante) MS ; au
      moins une étape juste (bonne opération ou calcul juste), ou juste avec les nombres de l'élève, MF ; aucune MI.
+   - Angles à justifier (chapitre 5) : bonne réponse sans justification, ou justification incomplète = en partie juste (½).
    - Le niveau écrit dans la ligne l'emporte sur les chiffres.
 3. **Répondre en 4 parties** :
    1. **À vérifier** : les copies absentes du scan, et le rappel des doutes de lecture tranchés par le professeur.
