@@ -165,8 +165,13 @@ body.print-doc { color: #000; }
   background-image: linear-gradient(#e2e2e2 1px, transparent 1px), linear-gradient(90deg, #e2e2e2 1px, transparent 1px); background-size: 5mm 5mm;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ctl-sheet .work.tall { height: 28mm; }
-.ctl-sheet .work.redac { height: 46mm; } /* place pour rédiger une justification */
-.ctl-sheet .ctl-qt p .blank.long { min-width: 40mm; }
+.ctl-sheet .work.redac { height: 38mm; } /* place pour rédiger une justification */
+/* « Cite deux angles… » : figure à gauche, couples à droite (l'un sous l'autre si c'est étroit) */
+.citer { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm 8mm; }
+.citer .fig5 { margin: 0; flex: 0 1 66mm; min-width: 50mm; }
+.citer td { padding: .8mm 3mm .8mm 0; border: 0; white-space: nowrap; }
+.citer .blank { min-width: 3em; }
+.ctl-sheet .citer .blank { min-width: 12mm; }
 .ctl-sheet .work > span { position: absolute; top: .4mm; left: 1mm; font-size: 7pt; color: #777; background: #fff; padding: 0 .8mm; }
 .ctl-sheet .qmark { display: inline-block; min-width: 1.1em; padding: 0 .15em; border-bottom: 1.5px dotted #000; text-align: center; font-weight: 700; }
 .ctl-qs .pq { break-inside: avoid; page-break-inside: avoid; }

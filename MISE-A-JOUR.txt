@@ -1,3 +1,11 @@
+MISE À JOUR 2026-12-15.5 : contrôle papier d'Angles, citer des couples d'angles
+
+À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.
+
+- « Angles et droites parallèles » commence par une figure à 8 angles numérotés : citer deux angles alternes-internes,
+  correspondants, opposés par le sommet, adjacents. Puis les deux calculs à justifier (3 questions dans la compétence).
+- Un contrôle d'angles imprimé avant cette mise à jour est à réimprimer (sinon le corrigé ne correspond plus).
+
 MISE À JOUR 2026-12-15.4 : contrôle papier d'Angles rédigé, sans cases à cocher
 
 À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.

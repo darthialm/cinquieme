@@ -176,6 +176,7 @@ function sheetHTML(c, i) {
   const [name, ver] = c.s[i], n = i + 1, code = ctlCode(c.id, n);
   const qs = ctlQuestions(c.id, n, ver, c.k, ctlPlan(c), ctlSalt(c, n));
   const date = new Date(c.d).toLocaleDateString('fr-FR');
+  const nL = qs.findIndex((x) => !x.o.large); // premières questions sur toute la largeur, les autres en deux colonnes
   return `<div class="ctl-page"><div class="ctl-sheet${ver === 'a' ? ' ver-a' : ''}" data-code="${code}">
     <div class="ctl-band"><span>Prénom : <b>${esc(name)}</b></span><span>${[c.c, date].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="ctl-head">
@@ -184,10 +185,10 @@ function sheetHTML(c, i) {
       <table class="ctl-grid"><tr><th>Compétence</th><th>TB</th><th>MS</th><th>MF</th><th>MI</th></tr>
         ${c.k.map((k, ci) => `<tr><td>C${ci + 1} · ${esc(GENS[k]?.label || k)}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
     </div>
-    <div class="ctl-qs ctl-cols"><div class="ctl-col">${qs.map((x, j) => {
+    ${((H) => `${nL ? `<div class="ctl-qs ctl-wide">${H.slice(0, nL).join('')}</div>` : ''}<div class="ctl-qs ctl-cols"><div class="ctl-col">${H.slice(nL).join('')}</div><div class="ctl-col"></div></div>`)(qs.map((x, j) => {
       const first = j === 0 || qs[j - 1].ci !== x.ci;
-      return `<section class="pq ctl-q">${first ? `<h3 class="ctl-ch">C${x.ci + 1} · ${esc(GENS[x.k].label)}</h3>` : ''}<div class="ctl-qb"><span class="ctl-num"><span class="qn">${j + 1}</span></span><div class="ctl-qt">${paperHTML(x.o.q)}${workFrame(x.k)}</div></div></section>`;
-    }).join('')}</div><div class="ctl-col"></div></div>
+      return `<section class="pq ctl-q">${first ? `<h3 class="ctl-ch">C${x.ci + 1} · ${esc(GENS[x.k].label)}</h3>` : ''}<div class="ctl-qb"><span class="ctl-num"><span class="qn">${j + 1}</span></span><div class="ctl-qt">${paperHTML(x.o.q)}${x.o.noWork ? '' : workFrame(x.k)}</div></div></section>`;
+    }))}
   </div></div>`;
 }
 /** Codes des copies qui dépassent une page A4 (mesure hors écran, largeur imprimable 190 mm) */

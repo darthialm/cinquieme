@@ -895,7 +895,7 @@ function genAngleParallele() {
    Toujours des angles alternes-internes ou correspondants. m = rang de la question dans la compétence (même difficulté
    pour toute la classe). Les figures sont tracées aux vraies mesures, même quand les droites ne sont pas parallèles. ----- */
 /** (d₁) et (d₂) coupées par une sécante. aP, aQ : angle entre chaque droite et la sécante ; tilt : inclinaison de la figure. */
-function figSecante(aP, aQ, tilt, locs) {
+function figSecante(aP, aQ, tilt, locs, arcs = true) {
   const rad = (x) => x * Math.PI / 180, at = (O, r, d) => [O[0] + r * Math.cos(rad(d)), O[1] - r * Math.sin(rad(d))];
   const sec = tilt + aP, L = 84 / Math.sin(rad(aP)), M = [170, 100];
   const V = { P: { O: at(M, L / 2, sec), t: tilt, a: aP }, Q: { O: at(M, -L / 2, sec), t: sec - aQ, a: aQ } };
@@ -909,7 +909,8 @@ function figSecante(aP, aQ, tilt, locs) {
     const { O, t, a } = V[v], a0 = { UR: t, UL: t + a, LL: t + 180, LR: t + 180 + a }[sect], w = acuteSect(sect) ? a : 180 - a;
     const p0 = at(O, 20, a0), p1 = at(O, 20, a0 + w), c = at(O, w < 60 ? 38 : 33, a0 + w / 2);
     pts.push([c[0], c[1] - 8], [c[0], c[1] + 8]);
-    s += `<path class="arc" d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A20 20 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}"/><text x="${c[0].toFixed(1)}" y="${(c[1] + 5).toFixed(1)}" text-anchor="middle" font-size="18" class="angtxt">${txt}</text>`;
+    if (arcs) s += `<path class="arc" d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A20 20 0 0 0 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}"/>`;
+    s += `<text x="${c[0].toFixed(1)}" y="${(c[1] + 5).toFixed(1)}" text-anchor="middle" font-size="18" class="angtxt">${txt}</text>`;
   }
   const ys = pts.map((p) => p[1]), y0 = Math.min(...ys) - 8, y1 = Math.max(...ys) + 8;
   return `<div class="fig5"><svg viewBox="15 ${y0.toFixed(0)} 340 ${(y1 - y0).toFixed(0)}" role="img" aria-label="Deux droites coupées par une sécante">${s}</svg></div>`;
@@ -925,13 +926,27 @@ const OR_DIRECT = { alt: 'si deux droites sont parallèles, alors elles forment 
 const OR_RECIP = { alt: 'si deux droites forment deux angles alternes-internes égaux, alors elles sont parallèles', cor: 'si deux droites forment deux angles correspondants égaux, alors elles sont parallèles' };
 const REDIGE = (sait, or, donc) => `On sait que ${sait}. Or ${or}. Donc ${donc}.`;
 
+/** Une seule figure, 8 angles numérotés au hasard : citer un couple de chaque sorte */
+function papierAngleCiter() {
+  const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8]), th = rand(52, 72);
+  const A = ['P', 'Q'].flatMap((v, i) => SECT.map((s, j) => ({ v, s, t: nums[4 * i + j] })));
+  const couples = (rel) => A.flatMap((x, i) => A.slice(i + 1).filter((y) => relOf(x, y) === rel).map((y) => [x.t, y.t].sort((a, b) => a - b).join(' et '))).sort().join(' ; ');
+  const L = [['alt', 'alternes-internes'], ['cor', 'correspondants'], ['opp', 'opposés par le sommet'], ['supp', 'adjacents']], bl = '<span class="blank"></span>';
+  return {
+    large: true, noWork: true, // toute la largeur de la copie, sans cadre de justification
+    q: `<p>Les angles sont numérotés de 1 à 8. Pour chaque ligne, cite <b>deux angles</b> de la figure.</p><div class="citer">${figSecante(th, th, pick(TILTS), A, false)}<table>${L.map(([, n]) => `<tr><td>${n} :</td><td>${bl} et ${bl}</td></tr>`).join('')}</table></div>`,
+    check: () => ({ ok: true, msg: 'Un couple au choix par ligne. ' + L.map(([r, n]) => `<b>${n}</b> : ${couples(r)}`).join('. ') + '.' }),
+    __solve: () => {},
+  };
+}
 function papierAngleCalc(m) {
-  const rel = ['alt', 'cor', 'cor'][m % 3], deux = m % 3 === 1; // directe, puis deux étapes
+  if (m === 0) return papierAngleCiter();
+  const deux = m % 2 === 0, rel = deux ? 'cor' : 'alt'; // directe, puis deux étapes
   const th = rand(48, 76), tilt = pick(TILTS), { A, B, C } = pairePapier(rel);
   const mes = (X) => (acuteSect(X.s) ? th : 180 - th), va = mes(A), vc = mes(C);
   if (!deux) return {
-    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et a = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>1) a et b sont des angles <span class="blank long"></span></p><p>2) Calcule b et justifie. b = ${inp('num', 'Mesure en degrés')} °</p>`,
-    check: (r) => ({ ok: near(valU(r)?.value, va), msg: `1) a et b sont <b>${REL_NAME[rel]}</b>. 2) ${REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `b = a = <b>${va}</b>°`)}` }),
+    q: `<p>(d₁) et (d₂) sont <b>parallèles</b> et a = <b>${va}°</b>.</p>${figSecante(th, th, tilt, [{ ...A, t: 'a' }, { ...B, t: 'b' }])}<p>Calcule b et justifie. b = ${inp('num', 'Mesure en degrés')} °</p>`,
+    check: (r) => ({ ok: near(valU(r)?.value, va), msg: REDIGE(`(d₁) et (d₂) sont parallèles, et que a et b sont ${REL_NAME[rel]}`, OR_DIRECT[rel], `b = a = <b>${va}</b>°`) }),
     __solve: (r) => setAns(r, 0, String(va)),
   };
   // deux étapes : b est donné, a lui est égal, c forme un angle plat avec a
@@ -1311,8 +1326,8 @@ Object.assign(GENS, {
   'a-iso': { ch: 'angles', f: genAngleIso, label: 'Triangle isocèle' },
   'a-nature': { ch: 'angles', f: genAngleNature, label: 'Nature d\'un triangle' },
   'a-vocab': { ch: 'angles', f: genAngleVocab, label: 'Vocabulaire des angles' },
-  'a-par-calc': { ch: 'angles', f: genAnglePar, papier: papierAngleCalc, t: 6, label: 'Angles et droites parallèles' },
-  'a-prouver': { ch: 'angles', f: genAngleParallele, papier: papierAngleProuver, t: 8, label: 'Montrer que des droites sont parallèles' },
+  'a-par-calc': { ch: 'angles', f: genAnglePar, papier: papierAngleCalc, t: 5, label: 'Angles et droites parallèles' },
+  'a-prouver': { ch: 'angles', f: genAngleParallele, papier: papierAngleProuver, t: 7, label: 'Montrer que des droites sont parallèles' },
   'f-meme': { ch: 'fractions2', f: genMeme, label: 'Fractions égales (autre dénominateur)' },
   'f-couple': { ch: 'fractions2', f: genCouple, label: 'Même dénominateur pour deux fractions' },
   'f-comparer': { ch: 'fractions2', f: genComparer, label: 'Comparer des fractions' },
