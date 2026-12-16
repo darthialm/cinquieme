@@ -321,6 +321,7 @@ function aiText(c) {
   const ps = ctlVer(ctlPlan(c), c.k, 's');
   L.push(`   ${ctlCode(c.id, 1)} ${c.k.map((k, i) => `C${i + 1}=TB(${'1'.repeat(ps.n[i])})`).join(' ')}`);
   L.push('   (un chiffre par question, dans l\'ordre des questions de la compétence ; la version aménagée a une question de moins par compétence : vérifier le nombre de questions de chaque copie plus bas)');
+  L.push('   Compétence entièrement vide (dos de la feuille oublié, pas eu le temps…) : demander au professeur s\'il la note. S\'il ne la note pas, écrire NN à la place du niveau (ex. C4=NN), jamais MI.');
   L.push('3. À ÉCRIRE SUR LES COPIES : UNE FICHE PAR ÉLÈVE, dans l\'ordre des pages du scan (pas des codes). Si tu peux afficher une page interactive, montre une fiche à la fois avec des flèches ← → (boutons et clavier) pour passer à l\'élève suivant ; sinon, écris-les en texte, une ligne par question. Chaque fiche : nom (s\'il est lisible en haut de la copie, sinon le code), n° de page, code, niveaux C1 C2…, chaque question (Q1, Q2…) avec ✓ (juste), ½ (en partie juste) ou ✗ (faux ou vide), puis la Remarque.');
   L.push('   PRÉSENTATION (le professeur recopie vite) : un élève par écran, niveaux en haut, puis UNE LIGNE PAR QUESTION, même juste : numéro, signe bien visible (✓ vert, ½ jaune, ✗ rouge), quelques mots si ½ ou ✗ ; la Remarque encadrée en bas. Jamais les questions collées dans un paragraphe ou une case de tableau. Si tu peux créer un fichier, donne aussi les fiches en page HTML autonome (flèches ← → et liste déroulante des élèves), hors du dossier du site car elle contient des prénoms.');
   L.push('   Question à plusieurs calculs : marquer CHAQUE calcul dans l\'ordre de la copie (ex. « a✓ b✗ c✓ »), pour que le professeur valide ou barre chacun. Un problème : marquer CHAQUE étape (ex. « Prix unitaire✗ Total✓* », ✓* = calcul juste avec les nombres de l\'élève), puis le niveau. Question à cases : préciser la case fausse (ex. « ½ 3e case »). AU MOINS une remarque par copie (si tout est juste : un mot sur le travail).');
@@ -357,9 +358,13 @@ function ctlSuiviPayload(c) {
   return {
     niveau: '5', id: c.id, titre: c.t || '', date: c.d || Date.now(), classe: c.c || '', keys: c.k, chs: c.k.map((k) => (GENS[k] && GENS[k].ch) || null),
     labels: c.k.map((k) => (GENS[k] && GENS[k].label) || null),
-    copies: rows.filter((r) => r.lv.every(Boolean)).map((r) => ({ n: r.n, name: r.name, lv: r.lv, bits: r.bits, lien: retourURL(c, r.n, r.lv, r.bits) })),
+    copies: ctlDone(rows).map((r) => ({ n: r.n, name: r.name, lv: r.lv, bits: r.bits, lien: retourURL(c, r.n, r.lv, r.bits) })),
   };
 }
+/** Copies prêtes à envoyer : chaque compétence a un niveau ou est « non notée » (NN : page oubliée, pas eu le temps…).
+    Une compétence NN part vide : ni niveau, ni réponses fausses. */
+const ctlDone = (rows) => rows.filter((r) => r.lv.every((l) => l !== '') && r.lv.some((l) => l && l !== 'NN'))
+  .map((r) => ({ ...r, lv: r.lv.map((l) => (l === 'NN' ? null : l)), bits: r.lv.map((l, i) => (l === 'NN' ? '' : r.bits[i])) }));
 function parseCtlResults(text, c) {
   const res = {};
   for (const line of String(text).split(/\r?\n/)) {
@@ -369,7 +374,7 @@ function parseCtlResults(text, c) {
     const r = res[n] = res[n] || { lv: [], bits: [], doubt: [], note: '' };
     const body = line.slice(line.toUpperCase().indexOf(m[0]) + m[0].length);
     const [main, note] = body.split('//');
-    for (const x of main.toUpperCase().matchAll(/C\s*(\d+)\s*=\s*(TB|MS|MF|MI)?\s*(\?)?\s*(?:\(\s*([01\s]+)\s*\))?/g)) {
+    for (const x of main.toUpperCase().matchAll(/C\s*(\d+)\s*=\s*(TB|MS|MF|MI|NN)?\s*(\?)?\s*(?:\(\s*([01\s]+)\s*\))?/g)) {
       const ci = Number(x[1]) - 1; if (ci < 0 || ci >= c.k.length) continue;
       const bits = (x[4] || '').replace(/\s/g, '');
       r.bits[ci] = bits; r.lv[ci] = x[2] || levelFromBits(bits); r.doubt[ci] = !!x[3];
@@ -472,7 +477,7 @@ function printLabels(c, rows, skip) {
       const x = LEFT + (i % 3) * (W + GAP), y = TOP + Math.floor(i / 3) * H;
       if (!r) return '';
       const url = retourURL(c, r.n, r.lv, r.bits);
-      return `<div class="lbl" style="left:${x}mm;top:${y}mm;width:${W}mm;height:${H}mm">${qrSVG(url, 'L')}<div class="lbl-txt"><b>${esc(r.name)}</b><span>${ctlCode(c.id, r.n)}</span><span class="lbl-lv">${r.lv.map((l, ci) => `C${ci + 1} ${l}`).join(' · ')}</span><span class="lbl-hint">📱 Scanne-moi : ton corrigé et tes exercices</span></div></div>`;
+      return `<div class="lbl" style="left:${x}mm;top:${y}mm;width:${W}mm;height:${H}mm">${qrSVG(url, 'L')}<div class="lbl-txt"><b>${esc(r.name)}</b><span>${ctlCode(c.id, r.n)}</span><span class="lbl-lv">${r.lv.map((l, ci) => (l ? `C${ci + 1} ${l}` : '')).filter(Boolean).join(' · ')}</span><span class="lbl-hint">📱 Scanne-moi : ton corrigé et tes exercices</span></div></div>`;
     }).join('')}</div>`).join('');
   printWindow(`Étiquettes ${c.id}`, body, `@page { size: A4; margin: 0; } body.print-doc { margin: 0; background: #fff; }`);
 }
@@ -656,7 +661,7 @@ function setupControles() {
       const n = i + 1, r = res[n] || { lv: [], bits: [], doubt: [] }, e = edits[c.id + n] || {};
       return { n, name, ver, lv: c.k.map((_, ci) => e[ci] || r.lv[ci] || ''), bits: r.bits, doubt: r.doubt, note: r.note };
     });
-    const done = rows.filter((r) => r.lv.every(Boolean));
+    const done = ctlDone(rows);
     // résultats enregistrés avec le contrôle (dans c.res : c.r garde les tirages des copies)
     const ed = {}; Object.keys(edits).filter((k) => k.startsWith(c.id)).forEach((k) => { ed[k.slice(c.id.length)] = edits[k]; });
     const txt = $('ctl-res').value;
@@ -665,7 +670,7 @@ function setupControles() {
       ctlSave(c);
       if (typeof profSyncSoon === 'function') profSyncSoon();
     }
-    tb.innerHTML = `<div class="table-wrap"><table class="voc res-tab ctl-res"><thead><tr><th>Élève</th><th>Code</th>${c.k.map((k, i) => `<th title="${esc(GENS[k]?.label || k)}">C${i + 1}</th>`).join('')}<th>Remarque</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.ver === 'a' ? ' <span class="small muted">(am.)</span>' : ''}</td><td>${ctlCode(c.id, r.n)}</td>${r.lv.map((l, ci) => `<td${r.doubt[ci] ? ' class="doubt"' : ''}><select data-n="${r.n}" data-ci="${ci}" class="lv-${l}" aria-label="Niveau de ${esc(r.name)}, compétence ${ci + 1}"><option value="">—</option>${LEVELS.map((x) => `<option${x === l ? ' selected' : ''}>${x}</option>`).join('')}</select></td>`).join('')}<td class="small">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>
+    tb.innerHTML = `<div class="table-wrap"><table class="voc res-tab ctl-res"><thead><tr><th>Élève</th><th>Code</th>${c.k.map((k, i) => `<th title="${esc(GENS[k]?.label || k)}">C${i + 1}</th>`).join('')}<th>Remarque</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.name)}</b>${r.ver === 'a' ? ' <span class="small muted">(am.)</span>' : ''}</td><td>${ctlCode(c.id, r.n)}</td>${r.lv.map((l, ci) => `<td${r.doubt[ci] ? ' class="doubt"' : ''}><select data-n="${r.n}" data-ci="${ci}" class="lv-${l}" aria-label="Niveau de ${esc(r.name)}, compétence ${ci + 1}"><option value="">—</option>${LEVELS.map((x) => `<option${x === l ? ' selected' : ''}>${x}</option>`).join('')}<option value="NN"${l === 'NN' ? ' selected' : ''}>non noté</option></select></td>`).join('')}<td class="small">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>
       <p class="small muted">Cases orangées : doute, vérifie la copie. Tu peux changer chaque niveau.</p>
       <p><button type="button" class="btn primary" id="ctl-publish"${done.length ? '' : ' disabled'}>🌐 Mettre ${done.length} résultat${done.length > 1 ? 's' : ''} en ligne</button> <button type="button" class="btn" id="ctl-print-lbl"${done.length ? '' : ' disabled'}>🏷️ Imprimer ${done.length} étiquette${done.length > 1 ? 's' : ''}</button> <button type="button" class="btn" id="ctl-copy">Copier le tableau</button>${window.Suivi ? ` <button type="button" class="btn" id="ctl-suivi"${done.length ? '' : ' disabled'} title="Range les résultats question par question sur le compte de chaque élève (suivi des élèves)">📊 Envoyer au suivi</button>` : ''}</p>
       <p id="ctl-suivi-st"></p>
@@ -685,7 +690,7 @@ function setupControles() {
     // suivi des élèves : chaque question, juste ou fausse, sur le compte de l'élève (les noms restent sur le serveur du suivi)
     $('ctl-suivi')?.addEventListener('click', () => Suivi.envoyerControle($('ctl-suivi-st'), ctlSuiviPayload(c)));
     $('ctl-copy').addEventListener('click', async (ev) => {
-      const tsv = [['Élève', 'Code', ...c.k.map((k, i) => `C${i + 1} ${GENS[k]?.label || k}`)].join('\t'), ...rows.map((r) => [r.name, ctlCode(c.id, r.n), ...r.lv].join('\t'))].join('\n');
+      const tsv = [['Élève', 'Code', ...c.k.map((k, i) => `C${i + 1} ${GENS[k]?.label || k}`)].join('\t'), ...rows.map((r) => [r.name, ctlCode(c.id, r.n), ...r.lv.map((l) => (l === 'NN' ? 'non noté' : l))].join('\t'))].join('\n');
       try { await navigator.clipboard.writeText(tsv); ev.target.textContent = '✔ Copié'; } catch (_) { ev.target.textContent = 'Copie impossible'; }
     });
   }
@@ -756,8 +761,8 @@ function routeRetour(spec) {
     <div class="card"><h2>Ton bilan</h2><ul class="ctl-bilan">${keys.map((k, i) => {
       const l = levels[i], lab = GENS[k]?.label || 'Notion inconnue';
       const link = GENS[k] ? pageOfGen(k) : '';
-      const act = !GENS[k] || !l ? '' : l === 'TB' ? '<span class="ok-t">✔ Bravo !</span>' : link ? `<a class="btn${l === 'MS' ? '' : ' primary'}" href="${link}">${l === 'MS' ? '💪 Je m\'entraîne encore' : '🔁 Je refais ces exercices'}</a>` : '<span class="small muted">Les exercices arrivent bientôt.</span>';
-      return `<li><span class="lv lv-${tone[l] || 'none'}">${l || '?'}</span> <b>${esc(lab)}</b> <span class="small muted">${l ? LEVEL_TXT[l] : ''}</span> ${act}</li>`;
+      const act = !GENS[k] ? '' : !l ? (link ? `<a class="btn" href="${link}">💪 Je m\'entraîne</a>` : '') : l === 'TB' ? '<span class="ok-t">✔ Bravo !</span>' : link ? `<a class="btn${l === 'MS' ? '' : ' primary'}" href="${link}">${l === 'MS' ? '💪 Je m\'entraîne encore' : '🔁 Je refais ces exercices'}</a>` : '<span class="small muted">Les exercices arrivent bientôt.</span>';
+      return `<li><span class="lv lv-${tone[l] || 'none'}">${l || '–'}</span> <b>${esc(lab)}</b> <span class="small muted">${l ? LEVEL_TXT[l] : 'Pas noté cette fois'}</span> ${act}</li>`;
     }).join('')}</ul>
     <p class="small muted">Les exercices sont sur ce site : fais-les jusqu'à réussir sans indice, ton bilan s'améliorera.</p></div>
     <div class="card"><h2>Le corrigé de ton sujet</h2><div class="rq-sum"></div><div class="ctl-ret"></div></div>`;
