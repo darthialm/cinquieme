@@ -253,6 +253,8 @@ async function profSync() {
       }
       if (v != null) merged[k] = v;
     }
+    // un contrôle créé ou modifié pendant le téléchargement : on recommence au tour suivant, sans rien écraser
+    if (JSON.stringify(Object.entries(psSnapshot()).sort()) !== JSON.stringify(Object.entries(local).sort())) return false;
     // on applique ici ce qui vient d'ailleurs (copie de secours de l'ancienne version locale)
     let applied = false;
     for (const k of new Set([...Object.keys(local), ...Object.keys(merged)])) {
@@ -276,7 +278,7 @@ async function profSync() {
       sha = (await r.json()).content.sha;
     }
     const nkh = {}; for (const k of Object.keys(merged)) nkh[k] = await psH1(merged[k]);
-    psSetState({ sha, hash: await psHash(psSnapshot()), kh: nkh, last: Date.now() });
+    psSetState({ sha, hash: await psHash(merged), kh: nkh, last: Date.now() });
     psStatus((applied ? '☁️ Données des autres appareils récupérées et fusionnées' : '☁️ Sauvegardé en ligne (dépôt privé, chiffré)') + ' · ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
     return applied;
   } catch (e) {

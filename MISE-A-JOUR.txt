@@ -1,3 +1,9 @@
+MISE À JOUR 2026-12-16.3 : Espace professeur, sauvegarde plus sûre
+
+À DÉPOSER : index.html, espace-prof.js.
+
+- Un contrôle créé pendant un envoi en ligne n'est plus oublié ni écrasé.
+
 MISE À JOUR 2026-12-16.2 : contrôles, compétence « non notée »
 
 À DÉPOSER : index.html, controles-5e.js.
