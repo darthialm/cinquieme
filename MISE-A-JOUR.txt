@@ -1,3 +1,12 @@
+MISE À JOUR 2026-12-16.5 : classeur, deux fiches de Divisibilité
+
+À DÉPOSER : classeur.html, fiche-goldbach.pdf, fiche-goldbach-corrige.pdf, fiche-attendus-divisibilite.pdf,
+  fiche-attendus-divisibilite-corrige.pdf.
+
+- Différenciation : « La conjecture de Goldbach » (1 page), dans les documents de la séance N11.
+- Exercices « Les attendus de fin de 5e » (14 exercices, recto verso), dans les documents des séances N10 et N11.
+- Sources : sources/fiche-goldbach.html et sources/fiche-attendus-divisibilite.html (avec ?prof = corrigé).
+
 MISE À JOUR 2026-12-16.4 : Divisibilité, crible d'Ératosthène interactif
 
 À DÉPOSER : index.html, crible.js (nouveau).
