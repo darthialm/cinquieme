@@ -1,3 +1,10 @@
+MISE À JOUR 2026-12-16.4 : Divisibilité, crible d'Ératosthène interactif
+
+À DÉPOSER : index.html, crible.js (nouveau).
+
+- Fiche de révision, partie « Nombres premiers » : l'élève barre et entoure lui-même les nombres (1 à 50 ou 1 à 100).
+- Un nombre qui n'est pas un multiple est refusé, avec la division et son reste.
+
 MISE À JOUR 2026-12-16.3 : Espace professeur, sauvegarde plus sûre
 
 À DÉPOSER : index.html, espace-prof.js.
