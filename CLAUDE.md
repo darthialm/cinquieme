@@ -29,15 +29,25 @@ est aussi joint, chiffré, à `prof-5e.json` dans le dépôt privé (le script `
      moins une étape juste (bonne opération ou calcul juste), ou juste avec les nombres de l'élève, MF ; aucune MI.
    - Angles à justifier (chapitre 5) : bonne réponse sans justification, ou justification incomplète = en partie juste (½).
      Un angle a plusieurs noms justes (BAC = CAB, autre point de la même demi-droite) ; chapeau oublié : pas compté faux.
+   - **Tracés (hauteur, médiane, médiatrice, triangle, cercle…)** : ne pas trop sanctionner une erreur de vocabulaire.
+     En partie juste (½) : une **autre droite bien tracée** (médiane au lieu de médiatrice) ; bon tracé mais
+     au mauvais sommet ; angle droit ou milieu oublié, ou un peu décalé ; une longueur ou un angle juste sur deux.
+     Faux : toutes les données fausses, tracé sans rapport, vide. La remarque dit toujours **avec quoi l'élève a
+     confondu** (« médiane au lieu de hauteur ») ou **ce qu'il a oublié** (« angle droit oublié »).
    - Le niveau écrit dans la ligne l'emporte sur les chiffres.
 3. **Répondre en 4 parties** :
    1. **À vérifier** : les copies absentes du scan, et le rappel des doutes de lecture tranchés par le professeur.
    2. **Lignes à coller**, dans l'ordre des codes, sans aucune remarque : `BMG-03 C1=MF(100) C2=MF(00001) C3=MS(0)`
    3. **À écrire sur les copies** : une fiche par élève, affichée avec l'outil de visuel interactif (`show_widget`), avec
-      des flèches ← → (boutons et clavier), dans l'ordre des pages du scan (sinon un tableau, une ligne par copie).
+      des flèches ← → (boutons et clavier), dans l'ordre des pages du scan (sinon en texte, une ligne par question).
       Chaque fiche : nom, n° de page, code, niveaux, Q1, Q2… avec ✓, ½ ou ✗ (détail par calcul ou par étape si besoin,
       ✓* = juste avec les nombres de l'élève), puis une remarque didactique de 1 ou 2 phrases (ce qui est réussi, une
       piste pour trouver l'erreur soi-même, ou un renvoi au corrigé en ligne). Pas de correction toute faite.
+      **Présentation** (le professeur recopie vite) : un élève par écran, niveaux C1, C2… en haut, puis **une ligne par
+      question**, même juste : numéro, signe bien visible (✓ vert, ½ jaune, ✗ rouge), quelques mots si ½ ou ✗ ; la
+      Remarque encadrée en bas. Jamais les questions collées dans un paragraphe ou une case de tableau. Donner aussi
+      les fiches en page HTML autonome dans Téléchargements (`fiches-…-classe.html`, liste déroulante des élèves),
+      ouverte dans le navigateur ; jamais dans le dossier du site (prénoms).
    4. **Bilan pour la classe** (sans nommer personne) : réussites, 2 ou 3 erreurs fréquentes avec une piste, un mot
       d'encouragement.
 

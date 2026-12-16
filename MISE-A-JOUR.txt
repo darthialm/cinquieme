@@ -1,3 +1,11 @@
+MISE À JOUR 2026-12-16.1 : contrôles, règle de correction des tracés et présentation des fiches
+
+À DÉPOSER : index.html, controles-5e.js.
+
+- Fichier de correction : une autre droite bien tracée (médiane au lieu de médiatrice), un angle droit ou un milieu
+  oublié = en partie juste (1/2). La remarque dit avec quoi l'élève a confondu ou ce qu'il a oublié.
+- Fiches à recopier : un élève par écran, une ligne par question.
+
 MISE À JOUR 2026-12-15.6 : contrôle papier d'Angles, angles nommés avec trois lettres
 
 À DÉPOSER : index.html, chapitres-5e.js, chapitres-5e.css, controles-5e.js.
